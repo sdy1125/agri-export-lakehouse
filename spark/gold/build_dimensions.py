@@ -2,7 +2,7 @@
 
 from pyspark.sql import functions as F
 
-from .contracts import DIMENSIONS, BRIDGE
+from .contracts import DIMENSIONS
 from .source import pinned
 from silver.common import GEO, RULES
 

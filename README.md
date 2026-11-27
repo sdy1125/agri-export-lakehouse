@@ -225,17 +225,6 @@ source task has two retries with exponential backoff and a 30-minute timeout.
 The final summary reports status, change state, load type, and any missing
 dataset results.
 
-## Demo sequence
-
-1. Confirm all enabled manifest paths exist under `data/raw`, start the stack,
-   and trigger the DAG. Empty Bronze should yield `NEW`, `FULL`, `SUCCESS`.
-2. Trigger it again without changing local raw files. Results should be
-   `UNCHANGED`, `SKIPPED`, with no new data objects.
-3. Back up and replace one configured local source with a legitimate newer
-   source version, trigger again, and verify `CHANGED`, `INCREMENTAL`,
-   `SUCCESS` while the old Bronze object remains. Restore the source afterward
-   if this is only a demonstration.
-
 ## Tests
 
 Run deterministic host tests and configuration validation:
@@ -263,12 +252,24 @@ The `gold_build` DAG creates an isolated Gold candidate,
 validates its complete Silver WINNER coverage, and publishes it through a
 release pointer. Analytics reads the `iceberg.gold_semantic` views.
 
-See the [Silver runbook and storage layout](docs/silver/RUNBOOK.md),
-[implementation contract](docs/silver/SILVER_V2_IMPLEMENTATION_CONTRACT.md), and
-[migration evidence](reports/silver_v2_reconciliation.md).
+For an ordered release, trigger `lakehouse_release` in Airflow. It runs
+Bronze, Silver and Gold in sequence; each layer advances only after its
+blocking checks pass. The active Silver and Gold versions are selected through
+their publication pointers, so a failed candidate does not replace the
+published release.
 
-Use the ordered backfill, policy, canonical, acceptance, and activation
-commands in the [Silver runbook](docs/silver/RUNBOOK.md).
+## Experimental ML backtest
 
-Gold release commands, exceptions, semantic views, and rollback are documented
-in the [Gold runbook](docs/gold/RUNBOOK.md).
+The `ml/` code tests Gaussian Naive Bayes, SARIMA and XGBoost on the published
+monthly world reference price of Robusta. It does not publish forecasts into
+Gold. From the repository root, with Trino running:
+
+```bash
+python3 -m venv ml/.venv
+ml/.venv/bin/python -m pip install -r ml/requirements.txt
+ml/.venv/bin/python -m ml.run_all --batch-id <published-gold-batch> --export
+```
+
+The command pins a Gold input manifest, checks the train/validation/test
+schedule and writes local backtest reports under `ml/reports/`. These reports
+are excluded from Git.

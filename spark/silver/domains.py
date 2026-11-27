@@ -1,12 +1,11 @@
 """Bronze row to atomic Silver observations; no canonical choice here."""
 
-import json
 import hashlib
 import re
 from datetime import date, datetime, timedelta
 from decimal import Decimal
 
-from .common import RULES, RowError, commodity, country, number, period, province
+from .common import RULES, RowError, country, number, period
 from .parsers import faostat, provincial
 from .identity import observation_id, observation_set_id
 

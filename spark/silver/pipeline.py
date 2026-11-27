@@ -10,7 +10,6 @@ from . import readers
 from .common import RowError
 from .registry import SOURCES
 from .domains import DOMAIN, schema, target, transform
-from .foundation import TABLES
 from .identity import digest, observation_set_id
 from .storage import WAREHOUSE_SILVER, ensure_namespace, ensure_table_location
 

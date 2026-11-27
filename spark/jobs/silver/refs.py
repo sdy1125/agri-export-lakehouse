@@ -5,7 +5,7 @@ from datetime import date
 from decimal import Decimal
 
 import pycountry
-from pyspark.sql import SparkSession, functions as F
+from pyspark.sql import SparkSession
 
 from silver.foundation import _upsert, create_tables
 from silver.domains import DOMAIN

@@ -8,7 +8,7 @@ from pyspark.sql import SparkSession
 from gold.build_dimensions import build as build_dimensions
 from gold.build_facts import build as build_facts
 from gold.candidate import (
-    create_manifest, ensure_candidate, load_manifest, candidate_namespace,
+    create_manifest, ensure_candidate, load_manifest,
 )
 from gold.quality import audit
 from silver.foundation import _upsert

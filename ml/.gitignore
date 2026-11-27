@@ -1,0 +1,7 @@
+# Generated shared input and individual experiment outputs are reproducible.
+data/robusta_world/
+models/*/outputs/*
+!models/*/outputs/.gitkeep
+**/.ipynb_checkpoints/
+**/__pycache__/
+.venv/

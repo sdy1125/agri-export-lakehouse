@@ -1,0 +1,19 @@
+{
+  "protocol_version": "robusta-world-monthly-v2",
+  "series_code": "PINK:coffee_robusta_price:MONTH:USD/KG",
+  "regression_target": "price_amount_native",
+  "classification_target": "UP if target_price > origin_price; DOWN if target_price < origin_price; FLAT if equal",
+  "unit": "USD/kg",
+  "horizons_months": [1, 3],
+  "train_target_end": "2023-08",
+  "validation_target_start": "2023-09",
+  "validation_target_end": "2024-08",
+  "test_target_start": "2024-09",
+  "test_target_end": "2026-08",
+  "minimum_training_targets": 120,
+  "regression_selection_metric": "validation_MAE",
+  "regression_report_metrics": ["MAE", "RMSE", "MAPE", "bias"],
+  "classification_selection_metric": "validation_weighted_F1",
+  "classification_report_metrics": ["accuracy", "weighted_F1", "confusion_matrix", "class_support"],
+  "backtest_label": "reconstructed_historical_backtest"
+}

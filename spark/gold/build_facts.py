@@ -3,7 +3,6 @@
 from pyspark.sql import functions as F
 
 from .build_dimensions import hashed, insert_new
-from .contracts import FACTS
 from .source import winners
 from .scope import classify
 from .temporal import attach_key
