@@ -260,16 +260,24 @@ published release.
 
 ## Experimental ML backtest
 
-The `ml/` code tests Gaussian Naive Bayes, SARIMA and XGBoost on the published
-monthly world reference price of Robusta. It does not publish forecasts into
-Gold. From the repository root, with Trino running:
+The active `ml/models/market_risk/` experiment compares a fixed business rule,
+Logistic Regression and XGBoost for two-year export partner market-share loss.
+It reads the published Gold partner matrix and does not write results into
+Gold. With only five positive validation events in the current batch, no ML
+candidate is selected or approved for alerting. The main output is an observed
+historical monitoring universe, a fixed Top 5 watchlist per commodity, and
+transparent stress scenarios. From the
+repository root, with Trino running:
 
 ```bash
 python3 -m venv ml/.venv
 ml/.venv/bin/python -m pip install -r ml/requirements.txt
-ml/.venv/bin/python -m ml.run_all --batch-id <published-gold-batch> --export
+ml/.venv/bin/python -m ml.models.market_risk.input
+ml/.venv/bin/python -m ml.models.market_risk.train --batch-id <published-gold-batch>
 ```
 
-The command pins a Gold input manifest, checks the train/validation/test
-schedule and writes local backtest reports under `ml/reports/`. These reports
-are excluded from Git.
+The input is immutable per Gold batch. Outputs are versioned by protocol and
+code hash and ignored by Git.
+See [the market-risk README](ml/models/market_risk/README.md) for scope,
+limitations and output descriptions. The previous Robusta experiment is
+retained under `ml/archive/robusta_price/`.

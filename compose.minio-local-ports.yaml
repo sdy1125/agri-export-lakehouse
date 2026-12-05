@@ -1,0 +1,7 @@
+# Use when local port 9000/9001 is occupied (for example by a Jupyter kernel).
+# Container-to-container MinIO access remains minio:9000.
+services:
+  minio:
+    ports: !override
+      - "127.0.0.1:19000:9000"
+      - "127.0.0.1:19001:9001"
