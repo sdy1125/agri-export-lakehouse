@@ -1,0 +1,38 @@
+{
+  "version": "market-risk-v1",
+  "source_map": {
+    "COFFEE": "faostat_detailed_trade_matrix_coffee",
+    "PEPPER": "faostat_detailed_trade_matrix_pepper",
+    "RUBBER": "faostat_detailed_trade_matrix_rubber"
+  },
+  "commodity_names": {"COFFEE": "Coffee", "PEPPER": "Pepper", "RUBBER": "Rubber"},
+  "reporter_m49": "704",
+  "flow": "EXPORT",
+  "scope": "PARTNER_MATRIX",
+  "horizon_years": 2,
+  "minimum_origin_share": 0.01,
+  "coverage_min_ratio": 0.8,
+  "minimum_validation_positives": 10,
+  "splits": {"train": [2015, 2016, 2017], "validation": [2019], "test": [2020, 2021]},
+  "selection_metric": "PR_AUC",
+  "selection_tolerance_pr_auc": 0.02,
+  "baseline_rule": {
+    "components": ["top_five_partner", "negative_one_year_share_change", "share_cv_above_train_median"],
+    "score": "one third for each true component; heuristic, not probability",
+    "threshold": 1.0
+  },
+  "logistic_grid_C": [0.1, 1.0],
+  "xgboost_grid_depth": [2, 3],
+  "xgboost_fixed": {"n_estimators": 80, "learning_rate": 0.05, "subsample": 0.8, "colsample_bytree": 0.8, "reg_lambda": 5, "random_state": 42, "n_jobs": 1},
+  "rolling_origin_years": [2017, 2018, 2019, 2020, 2021],
+  "bootstrap": {"seed": 42, "resamples": 500, "minimum_positive_support": 10},
+  "structural_monitor": {
+    "latest_observed_year_only": true,
+    "score_components_equal_weight": ["dependency_component", "deterioration_component", "volatility_component"],
+    "reason_threshold": 0.75,
+    "watchlist_top_per_commodity": 5,
+    "tie_break": ["structural_watch_score_desc", "exposure_value_usd_desc", "partner_m49_code_asc"]
+  },
+  "stress_scenarios": [0.2, 0.4, 0.6],
+  "feature_names": ["trade_value_usd", "trade_quantity_tonnes", "unit_value_usd_tonne", "value_share", "partner_rank", "cr1", "cr5", "hhi", "partner_count", "value_change_1y", "value_change_2y", "quantity_change_1y", "quantity_change_2y", "unit_value_change_1y", "unit_value_change_2y", "share_change_1y", "share_change_2y", "share_cv_3y", "unit_value_cv_3y", "consecutive_years_present"]
+}

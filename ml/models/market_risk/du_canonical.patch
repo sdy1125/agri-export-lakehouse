@@ -1,0 +1,1040 @@
+diff --git a/ml/models/market_risk/baseline.py b/ml/models/market_risk/baseline.py
+new file mode 100644
+index 0000000..3ca30a0
+--- /dev/null
++++ b/ml/models/market_risk/baseline.py
+@@ -0,0 +1,8 @@
++"""Transparent business-rule benchmark; the score is not a probability."""
++
++
++def baseline_score(frame, high_cv):
++    """Fixed equal thirds with a train-feature median for volatility."""
++    return ((frame.partner_rank.le(5).astype(float)
++             + frame.share_change_1y.lt(0).astype(float)
++             + frame.share_cv_3y.gt(high_cv).astype(float)) / 3).to_numpy()
+diff --git a/ml/models/market_risk/export_partner_input.sql b/ml/models/market_risk/export_partner_input.sql
+new file mode 100644
+index 0000000..f517fcc
+--- /dev/null
++++ b/ml/models/market_risk/export_partner_input.sql
+@@ -0,0 +1,29 @@
++-- Read only Gold semantic views, which pin each table to the active release.
++-- No SQL aggregation: a duplicate model grain must fail validation.
++SELECT c.commodity_code, n.m49_code AS partner_m49_code,
++       n.country_name AS partner_name, p.calendar_year,
++       CAST(f.trade_value_usd AS DOUBLE) AS trade_value_usd,
++       CAST(f.trade_quantity_tonnes AS DOUBLE) AS trade_quantity_tonnes,
++       f.record_source_code, f.observation_set_id,
++       f.trade_partner_key, f.trade_flow_code, f.statistical_scope_code,
++       r.m49_code AS reporter_m49_code, n.country_type AS partner_country_type,
++       f.valuation_basis_code
++FROM iceberg.gold_semantic.fact_trade_partner f
++JOIN iceberg.gold_semantic.dim_period p ON f.period_key=p.period_key
++JOIN iceberg.gold_semantic.dim_commodity c ON f.commodity_key=c.commodity_key
++JOIN iceberg.gold_semantic.dim_country r ON f.reporter_country_key=r.country_key
++JOIN iceberg.gold_semantic.dim_country n ON f.partner_country_key=n.country_key
++JOIN iceberg.gold_semantic.dim_trade_product tp ON f.trade_product_key=tp.trade_product_key
++WHERE r.m49_code='704' AND f.trade_flow_code='EXPORT'
++  AND f.statistical_scope_code='PARTNER_MATRIX'
++  AND f.valuation_basis_code='AS_PUBLISHED'
++  AND f.partner2_code IS NULL AND f.customs_code IS NULL
++  AND f.mode_of_transport_code IS NULL AND f.is_canonical=true
++  AND p.period_type='YEAR' AND n.country_type='COUNTRY'
++  AND tp.classification_system='FAOSTAT'
++  -- Zero-valued/zero-quantity observations cannot form the contracted panel.
++  AND f.trade_value_usd > 0 AND f.trade_quantity_tonnes > 0
++  AND ((c.commodity_code='COFFEE' AND f.record_source_code='faostat_detailed_trade_matrix_coffee')
++    OR (c.commodity_code='PEPPER' AND f.record_source_code='faostat_detailed_trade_matrix_pepper')
++    OR (c.commodity_code='RUBBER' AND f.record_source_code='faostat_detailed_trade_matrix_rubber'))
++ORDER BY c.commodity_code, p.calendar_year, n.m49_code
+diff --git a/ml/models/market_risk/input.py b/ml/models/market_risk/input.py
+new file mode 100644
+index 0000000..f047daa
+--- /dev/null
++++ b/ml/models/market_risk/input.py
+@@ -0,0 +1,242 @@
++"""Export and verify an immutable partner panel from the published Gold release."""
++
++import argparse
++import csv
++import hashlib
++import io
++import json
++import os
++import re
++from datetime import datetime, timezone
++from pathlib import Path
++from urllib.request import Request, urlopen
++
++import pandas as pd
++
++ROOT = Path(__file__).resolve().parents[2]
++HERE = Path(__file__).resolve().parent
++FIELDS = ("commodity_code", "partner_m49_code", "partner_name", "calendar_year",
++          "trade_value_usd", "trade_quantity_tonnes", "record_source_code",
++          "observation_set_id", "trade_partner_key", "trade_flow_code",
++          "statistical_scope_code", "reporter_m49_code", "partner_country_type",
++          "valuation_basis_code")
++POINTER_SQL = ("SELECT active_gold_batch_id,generation FROM "
++               "iceberg.gold_meta.publication_pointer WHERE pointer_id='gold'")
++
++
++def sha(data):
++    return hashlib.sha256(data).hexdigest()
++
++
++def query(sql, trino_url=None):
++    url = trino_url or os.environ.get("ML_TRINO_URL", "http://127.0.0.1:8082/v1/statement")
++    headers = {"X-Trino-User": "ml-market-risk", "X-Trino-Catalog": "iceberg"}
++    request = Request(url, data=sql.encode(), headers=headers)
++    rows, columns = [], None
++    for _ in range(10000):
++        with urlopen(request, timeout=90) as response:
++            page = json.load(response)
++        if page.get("error"):
++            raise RuntimeError(page["error"]["message"])
++        if page.get("columns"):
++            columns = [c["name"] for c in page["columns"]]
++        rows.extend(page.get("data", []))
++        if not page.get("nextUri"):
++            if columns is None:
++                raise RuntimeError("Trino returned no result columns")
++            return [dict(zip(columns, row)) for row in rows]
++        request = Request(page["nextUri"], headers=headers)
++    raise RuntimeError("Trino pagination did not finish")
++
++
++def validate_input(frame, protocol, allow_nonpositive=False):
++    if frame.empty or set(FIELDS) - set(frame.columns):
++        raise ValueError("Empty input or missing required input columns")
++    if frame[list(FIELDS)].isna().any().any():
++        raise ValueError("Null in required partner input")
++    if frame.duplicated(["commodity_code", "partner_m49_code", "calendar_year"]).any():
++        raise ValueError("Duplicate commodity-partner-year input grain")
++    if not frame["commodity_code"].isin(protocol["source_map"]).all():
++        raise ValueError("Unknown commodity")
++    expected = frame["commodity_code"].map(protocol["source_map"])
++    if not frame["record_source_code"].eq(expected).all():
++        raise ValueError("Source/commodity mismatch")
++    checks = {"reporter_m49_code": protocol["reporter_m49"],
++              "trade_flow_code": protocol["flow"],
++              "statistical_scope_code": protocol["scope"],
++              "partner_country_type": "COUNTRY",
++              "valuation_basis_code": "AS_PUBLISHED"}
++    for field, value in checks.items():
++        if not frame[field].astype(str).eq(value).all():
++            raise ValueError(f"Invalid {field}")
++    if not frame["partner_m49_code"].astype(str).str.fullmatch(r"\d{1,3}").all():
++        raise ValueError("Invalid M49 partner code")
++    years = pd.to_numeric(frame["calendar_year"], errors="coerce")
++    if years.isna().any() or not years.between(1900, 2100).all():
++        raise ValueError("Invalid calendar year")
++    for field in ("trade_value_usd", "trade_quantity_tonnes"):
++        values = pd.to_numeric(frame[field], errors="coerce")
++        if values.isna().any() or (not allow_nonpositive and not values.gt(0).all()):
++            raise ValueError(f"Invalid positive measure: {field}")
++    for field in ("trade_partner_key", "observation_set_id"):
++        if frame[field].astype(str).str.len().eq(0).any():
++            raise ValueError(f"Missing lineage: {field}")
++
++
++def verify_pointer(before, after):
++    if before != after or len(before) != 1:
++        raise RuntimeError("Gold publication pointer moved during export")
++
++
++def raw_audit_sql(sql):
++    clause = "AND f.trade_value_usd > 0 AND f.trade_quantity_tonnes > 0"
++    if sql.count(clause) != 1:
++        raise RuntimeError("Expected one positive-measure filter in source SQL")
++    return sql.replace(clause, "")
++
++
++def _write_source_audit(target_dir, rows, protocol, sql, batch, pointer_generation):
++    raw = pd.DataFrame(rows, columns=FIELDS)
++    validate_input(raw, protocol, allow_nonpositive=True)
++    output = io.StringIO(newline="")
++    writer = csv.DictWriter(output, FIELDS, lineterminator="\n")
++    writer.writeheader()
++    writer.writerows(rows)
++    content = output.getvalue().encode("utf-8")
++    digest = sha(content)
++    csv_path = target_dir / "source_audit.csv"
++    manifest_path = target_dir / "source_audit_manifest.json"
++    if csv_path.exists() or manifest_path.exists():
++        if not csv_path.exists() or not manifest_path.exists():
++            raise RuntimeError("Incomplete source audit sidecar")
++        old = json.loads(manifest_path.read_text(encoding="utf-8"))
++        if (sha(csv_path.read_bytes()) != digest or old.get("csv_sha256") != digest or
++                old.get("sql_sha256") != sha(sql.encode()) or
++                old.get("gold_batch_id") != batch or
++                old.get("gold_pointer_generation") != pointer_generation):
++            raise RuntimeError("Source audit changed; refuse overwrite")
++        return
++    manifest = {"gold_batch_id": batch, "gold_pointer_generation": pointer_generation,
++                "csv_sha256": digest, "sql_sha256": sha(sql.encode()),
++                "row_count": len(raw),
++                "created_at_utc": datetime.now(timezone.utc).isoformat()}
++    temp = target_dir / ".source_audit.csv.tmp"
++    temp.write_bytes(content)
++    temp.replace(csv_path)
++    manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n",
++                             encoding="utf-8")
++
++
++def load_source_audit(batch_id, directory=None):
++    from .panel import load_protocol
++    root = Path(directory) if directory else ROOT / "data" / "export_market_risk" / batch_id
++    manifest = json.loads((root / "source_audit_manifest.json").read_text(encoding="utf-8"))
++    if manifest["gold_batch_id"] != batch_id:
++        raise ValueError("Source audit batch mismatch")
++    content = (root / "source_audit.csv").read_bytes()
++    if sha(content) != manifest["csv_sha256"]:
++        raise ValueError("Source audit CSV digest mismatch")
++    raw = pd.read_csv(io.BytesIO(content), dtype={"partner_m49_code": str,
++                                                  "reporter_m49_code": str})
++    validate_input(raw, load_protocol(), allow_nonpositive=True)
++    return raw, manifest
++
++
++def export_input(batch_id=None, trino_url=None, query_fn=None, directory=None):
++    from .panel import load_protocol
++    protocol = load_protocol()
++    execute = query_fn or (lambda sql: query(sql, trino_url))
++    before = execute(POINTER_SQL)
++    if len(before) != 1:
++        raise RuntimeError("Expected exactly one Gold publication pointer")
++    batch = before[0]["active_gold_batch_id"]
++    if not re.fullmatch(r"gold-[a-z0-9_-]+", batch):
++        raise RuntimeError("Unsafe Gold batch ID")
++    if batch_id and batch_id != batch:
++        raise RuntimeError("Requested batch is not the active published Gold batch")
++    registry = execute("SELECT source_namespace,status,output_snapshots_json FROM "
++                       "iceberg.gold_meta.release_registry WHERE gold_batch_id='" + batch + "'")
++    if len(registry) != 1 or registry[0]["status"] != "PUBLISHED":
++        raise RuntimeError("Gold release is not PUBLISHED")
++    snapshots = json.loads(registry[0]["output_snapshots_json"] or "{}")
++    if not snapshots:
++        raise RuntimeError("Gold release has no pinned table snapshots")
++    sql = (HERE / "export_partner_input.sql").read_text(encoding="utf-8")
++    rows = execute(sql)
++    audit_sql = raw_audit_sql(sql)
++    audit_rows = execute(audit_sql)
++    frame = pd.DataFrame(rows, columns=FIELDS)
++    validate_input(frame, protocol)
++    raw = pd.DataFrame(audit_rows, columns=FIELDS)
++    validate_input(raw, protocol, allow_nonpositive=True)
++    positive = raw[(raw.trade_value_usd.astype(float) > 0) &
++                   (raw.trade_quantity_tonnes.astype(float) > 0)]
++    grain = ["commodity_code", "partner_m49_code", "calendar_year"]
++    if len(positive) != len(frame) or set(map(tuple, positive[grain].to_numpy())) != set(
++            map(tuple, frame[grain].to_numpy())):
++        raise RuntimeError("Raw source audit does not reconcile to retained input")
++    verify_pointer(before, execute(POINTER_SQL))
++    output = io.StringIO(newline="")
++    writer = csv.DictWriter(output, FIELDS, lineterminator="\n")
++    writer.writeheader()
++    writer.writerows(rows)
++    content = output.getvalue().encode("utf-8")
++    digest = sha(content)
++    target_dir = Path(directory) if directory else ROOT / "data" / "export_market_risk" / batch
++    target_dir.mkdir(parents=True, exist_ok=True)
++    _write_source_audit(target_dir, audit_rows, protocol, audit_sql,
++                        batch, before[0]["generation"])
++    csv_path, manifest_path = target_dir / "partner_trade.csv", target_dir / "manifest.json"
++    if csv_path.exists() or manifest_path.exists():
++        if not csv_path.exists() or not manifest_path.exists():
++            raise RuntimeError("Incomplete existing immutable input")
++        old = json.loads(manifest_path.read_text(encoding="utf-8"))
++        if (sha(csv_path.read_bytes()) != digest or old.get("csv_sha256") != digest or
++                old.get("sql_sha256") != sha(sql.encode())):
++            raise RuntimeError("Published batch input changed; refuse overwrite")
++        return csv_path
++    counts = frame.groupby(["commodity_code", "calendar_year"]).size()
++    manifest = {
++        "gold_batch_id": batch, "gold_pointer_generation": before[0]["generation"],
++        "gold_candidate_namespace": registry[0]["source_namespace"],
++        "gold_output_snapshots": snapshots,
++        "sql_sha256": sha(sql.encode()), "csv_sha256": digest,
++        "protocol_sha256": sha((HERE / "protocol.json").read_bytes()),
++        "row_count": len(frame), "min_year": int(frame.calendar_year.min()),
++        "max_year": int(frame.calendar_year.max()),
++        "counts_by_commodity_year": {f"{c}:{y}": int(n) for (c, y), n in counts.items()},
++        "created_at_utc": datetime.now(timezone.utc).isoformat(),
++        "availability_note": "Historical source publication timestamps are unverified; historical backtest only"
++    }
++    temp = target_dir / ".partner_trade.csv.tmp"
++    temp.write_bytes(content)
++    temp.replace(csv_path)
++    manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
++    return csv_path
++
++
++def load_input(batch_id=None, directory=None):
++    from .panel import load_protocol
++    root = Path(directory) if directory else ROOT / "data" / "export_market_risk"
++    if batch_id is None:
++        raise ValueError("Pass an explicit Gold batch ID for reproducibility")
++    path = root / batch_id
++    manifest = json.loads((path / "manifest.json").read_text(encoding="utf-8"))
++    if manifest["gold_batch_id"] != batch_id:
++        raise ValueError("Input manifest batch mismatch")
++    content = (path / "partner_trade.csv").read_bytes()
++    if sha(content) != manifest["csv_sha256"]:
++        raise ValueError("Input CSV digest mismatch")
++    # The input source contract is locked by SQL hash and row validation.
++    # A model-only protocol revision must create a new output run, not rewrite input.
++    frame = pd.read_csv(io.BytesIO(content), dtype={"partner_m49_code": str,
++                                                    "reporter_m49_code": str})
++    validate_input(frame, load_protocol())
++    return frame, manifest
++
++
++if __name__ == "__main__":
++    parser = argparse.ArgumentParser()
++    parser.add_argument("--batch-id")
++    args = parser.parse_args()
++    print(export_input(args.batch_id))
+diff --git a/ml/models/market_risk/panel.py b/ml/models/market_risk/panel.py
+new file mode 100644
+index 0000000..646d571
+--- /dev/null
++++ b/ml/models/market_risk/panel.py
+@@ -0,0 +1,234 @@
++"""Construct historical features and coverage-aware two-year outcomes."""
++
++import json
++from pathlib import Path
++
++import numpy as np
++import pandas as pd
++
++HERE = Path(__file__).resolve().parent
++
++
++def load_protocol(path=None):
++    protocol = json.loads(Path(path or HERE / "protocol.json").read_text(encoding="utf-8"))
++    if set(protocol["source_map"]) != {"COFFEE", "PEPPER", "RUBBER"}:
++        raise ValueError("Unsupported source map")
++    if max(protocol["splits"]["train"]) + protocol["horizon_years"] > min(
++            protocol["splits"]["validation"]):
++        raise ValueError("Training target exceeds validation information boundary")
++    return protocol
++
++
++def ratio_change(current, previous):
++    return (current / previous - 1) if previous is not None and previous > 0 else np.nan
++
++
++def coefficient_of_variation(values):
++    return float(np.std(values, ddof=0) / np.mean(values)) if len(values) == 3 and np.mean(values) > 0 else np.nan
++
++
++def build_panel(frame, protocol):
++    data = frame.copy()
++    data["calendar_year"] = data["calendar_year"].astype(int)
++    for field in ("trade_value_usd", "trade_quantity_tonnes"):
++        data[field] = data[field].astype(float)
++    data["unit_value_usd_tonne"] = data.trade_value_usd / data.trade_quantity_tonnes
++    data["commodity_year_value"] = data.groupby(["commodity_code", "calendar_year"])["trade_value_usd"].transform("sum")
++    data["value_share"] = data.trade_value_usd / data.commodity_year_value
++    data = data.sort_values(["commodity_code", "calendar_year", "trade_value_usd", "partner_m49_code"],
++                            ascending=[True, True, False, True]).reset_index(drop=True)
++    group = data.groupby(["commodity_code", "calendar_year"], sort=False)
++    data["partner_rank"] = group.cumcount() + 1
++    data["partner_count"] = group["partner_m49_code"].transform("size")
++    data["cr1"] = group["value_share"].transform("max")
++    data["cr5"] = data.assign(_top5=data.value_share.where(data.partner_rank <= 5, 0)).groupby(
++        ["commodity_code", "calendar_year"])["_top5"].transform("sum")
++    data["hhi"] = data.assign(_share_sq=data.value_share ** 2).groupby(
++        ["commodity_code", "calendar_year"])["_share_sq"].transform("sum")
++    counts = data.groupby(["commodity_code", "calendar_year"]).size()
++    medians = counts.groupby(level=0).median().to_dict()
++    coverage = {(c, y): n >= protocol["coverage_min_ratio"] * medians[c]
++                for (c, y), n in counts.items()}
++    last_year = int(data.calendar_year.max())
++    by_key = {(r.commodity_code, str(r.partner_m49_code), r.calendar_year): r
++              for r in data.itertuples(index=False)}
++    records = []
++    for row in data.itertuples(index=False):
++        item = row._asdict()
++        c, partner, year = row.commodity_code, str(row.partner_m49_code), row.calendar_year
++        prior = [by_key.get((c, partner, year - lag)) for lag in (1, 2, 3)]
++        for lag in (1, 2):
++            old = prior[lag - 1]
++            for source, target in (("trade_value_usd", "value_change"),
++                                   ("trade_quantity_tonnes", "quantity_change"),
++                                   ("unit_value_usd_tonne", "unit_value_change"),
++                                   ("value_share", "share_change")):
++                item[f"{target}_{lag}y"] = ratio_change(getattr(row, source), getattr(old, source) if old else None)
++        last_three = [row, prior[0], prior[1]]
++        item["share_cv_3y"] = coefficient_of_variation([r.value_share for r in last_three] if all(last_three) else [])
++        item["unit_value_cv_3y"] = coefficient_of_variation([r.unit_value_usd_tonne for r in last_three] if all(last_three) else [])
++        count = 1
++        while by_key.get((c, partner, year - count)) is not None:
++            count += 1
++        item["consecutive_years_present"] = count
++        item["origin_year"] = year
++        item["target_year"] = year + protocol["horizon_years"]
++        item["target_in_range"] = item["target_year"] <= last_year
++        item["coverage_qualified"] = bool(coverage.get((c, item["target_year"]), False))
++        if row.value_share < protocol["minimum_origin_share"]:
++            item["exclusion_reason"] = "ORIGIN_SHARE_BELOW_1_PERCENT"
++        elif count < 4:
++            item["exclusion_reason"] = "FEWER_THAN_THREE_PRECEDING_YEARS"
++        else:
++            item["exclusion_reason"] = ""
++        if item["exclusion_reason"]:
++            item["label_status"], item["market_share_loss"] = "NOT_APPLICABLE", np.nan
++        elif not item["target_in_range"]:
++            item["label_status"], item["market_share_loss"] = "OUT_OF_RANGE", np.nan
++        elif not item["coverage_qualified"]:
++            item["label_status"], item["market_share_loss"] = "UNOBSERVED", np.nan
++        else:
++            target = by_key.get((c, partner, item["target_year"]))
++            target_share = target.value_share if target else 0.0
++            target_value = target.trade_value_usd if target else 0.0
++            item["label_status"] = "OBSERVED"
++            item["market_share_loss"] = int(target_share <= 0.5 * row.value_share
++                                             and target_value <= 0.7 * row.trade_value_usd)
++        records.append(item)
++    return pd.DataFrame(records).sort_values(["commodity_code", "partner_m49_code", "origin_year"]).reset_index(drop=True)
++
++
++def split_panel(panel, protocol):
++    if max(protocol["splits"]["train"]) + protocol["horizon_years"] > min(
++            protocol["splits"]["validation"]):
++        raise ValueError("Training target exceeds validation information boundary")
++    all_years = [year for years in protocol["splits"].values() for year in years]
++    if len(all_years) != len(set(all_years)):
++        raise ValueError("Train/validation/test origin years overlap")
++    selected = panel[(panel.exclusion_reason == "") & (panel.label_status == "OBSERVED")]
++    splits = {name: selected[selected.origin_year.isin(years)].copy()
++              for name, years in protocol["splits"].items()}
++    for name, subset in splits.items():
++        if subset.empty or subset.market_share_loss.nunique() != 2:
++            raise ValueError(f"{name} has no rows or only one class")
++        if not subset.target_year.eq(subset.origin_year + protocol["horizon_years"]).all():
++            raise ValueError("Target horizon mismatch")
++        if set(protocol["feature_names"]) - set(subset.columns):
++            raise ValueError("Missing required model features")
++    if max(splits["train"].target_year) > min(splits["validation"].origin_year):
++        raise ValueError("Training outcomes postdate validation origin")
++    if max(splits["train"].target_year) > min(splits["test"].origin_year):
++        raise ValueError("Training outcomes postdate test origin")
++    return splits
++
++
++TERMINAL_STAGES = (
++    "excluded_nonpositive_value_or_quantity", "excluded_origin_share_below_minimum",
++    "excluded_insufficient_history", "excluded_target_out_of_range",
++    "unobserved_target_coverage", "purge_gap_rows", "train_rows",
++    "validation_rows", "test_rows", "observed_other_rows",
++)
++
++STAGE_DEFINITIONS = {
++    "raw_source_rows": "All scoped direct-partner Gold source rows before the positive-measure filter.",
++    "excluded_nonpositive_value_or_quantity": "Scoped source rows with trade value or quantity at or below zero.",
++    "input_rows_retained": "Scoped rows with both trade value and quantity positive, one per forecast grain.",
++    "excluded_origin_share_below_minimum": "Retained rows whose partner value share is below the frozen origin threshold.",
++    "excluded_insufficient_history": "Retained rows above the share threshold lacking three preceding consecutive years.",
++    "eligible_origin_rows": "Retained rows meeting both origin share and history conditions.",
++    "excluded_target_out_of_range": "Eligible origins whose two-year target exceeds the latest observed source year.",
++    "unobserved_target_coverage": "Eligible in-range origins whose target commodity-year misses the coverage rule.",
++    "observed_labeled_rows": "Eligible in-range origins with qualified target coverage and a binary label.",
++    "purge_gap_rows": "Observed labeled origins in the time gap excluded from fitting, selection and test.",
++    "train_rows": "Observed labeled origins in the frozen training years.",
++    "validation_rows": "Observed labeled origins in the frozen validation years.",
++    "test_rows": "Observed labeled origins in the frozen final test years.",
++    "observed_other_rows": "Observed labeled origins outside the frozen split and purge years.",
++    "positive_rows": "Rows with MARKET_SHARE_LOSS=1 in the named split.",
++    "negative_rows": "Rows with MARKET_SHARE_LOSS=0 in the named split.",
++}
++
++
++def build_population_audit(panel, raw_frame, protocol):
++    """Assign every scoped source grain exactly one terminal accounting stage."""
++    grain = ["commodity_code", "partner_m49_code", "origin_year"]
++    raw = raw_frame.copy().rename(columns={"calendar_year": "origin_year"})
++    raw["partner_m49_code"] = raw.partner_m49_code.astype(str)
++    raw["origin_year"] = raw.origin_year.astype(int)
++    if raw.duplicated(grain).any() or panel.duplicated(grain).any():
++        raise ValueError("Duplicate forecast grain in population audit")
++    retained = raw.trade_value_usd.astype(float).gt(0) & raw.trade_quantity_tonnes.astype(float).gt(0)
++    audit = raw[grain + ["trade_partner_key"]].copy()
++    audit["input_retained"] = retained.to_numpy()
++    details = panel[grain + ["target_year", "target_in_range", "exclusion_reason",
++                             "label_status", "market_share_loss"]]
++    audit = audit.merge(details, on=grain, how="left", validate="one_to_one")
++    if audit.loc[audit.input_retained, "target_year"].isna().any() or (
++            audit.loc[~audit.input_retained, "target_year"].notna().any()):
++        raise ValueError("Raw/retained source grains do not reconcile")
++    split_years = {year: name for name, years in protocol["splits"].items() for year in years}
++    if len(split_years) != sum(len(years) for years in protocol["splits"].values()):
++        raise ValueError("Split years overlap")
++    def stage(row):
++        if not row.input_retained:
++            return "excluded_nonpositive_value_or_quantity"
++        if row.exclusion_reason == "ORIGIN_SHARE_BELOW_1_PERCENT":
++            return "excluded_origin_share_below_minimum"
++        if row.exclusion_reason == "FEWER_THAN_THREE_PRECEDING_YEARS":
++            return "excluded_insufficient_history"
++        if not row.target_in_range:
++            return "excluded_target_out_of_range"
++        if row.label_status == "UNOBSERVED":
++            return "unobserved_target_coverage"
++        if row.label_status != "OBSERVED":
++            raise ValueError("Eligible origin lacks a valid target state")
++        name = split_years.get(row.origin_year)
++        if name:
++            return f"{name}_rows"
++        if max(protocol["splits"]["train"]) < row.origin_year < min(protocol["splits"]["validation"]):
++            return "purge_gap_rows"
++        return "observed_other_rows"
++    audit["terminal_stage"] = [stage(row) for row in audit.itertuples(index=False)]
++    if audit.terminal_stage.isna().any() or not audit.terminal_stage.isin(TERMINAL_STAGES).all():
++        raise ValueError("Missing terminal accounting stage")
++    return audit.sort_values(grain).reset_index(drop=True)
++
++
++def summarize_population(audit, protocol):
++    """Reconcile nested eligibility counts and disjoint terminal counts."""
++    def counts(frame):
++        stage = frame.terminal_stage.value_counts()
++        result = {name: int(stage.get(name, 0)) for name in TERMINAL_STAGES}
++        result["raw_source_rows"] = len(frame)
++        result["input_rows_retained"] = int(frame.input_retained.sum())
++        result["eligible_origin_rows"] = sum(result[name] for name in (
++            "excluded_target_out_of_range", "unobserved_target_coverage", "purge_gap_rows",
++            "train_rows", "validation_rows", "test_rows", "observed_other_rows"))
++        result["observed_labeled_rows"] = sum(result[name] for name in (
++            "purge_gap_rows", "train_rows", "validation_rows", "test_rows", "observed_other_rows"))
++        for name in ("train", "validation", "test"):
++            subset = frame[frame.terminal_stage == f"{name}_rows"]
++            result[f"{name}_positive_rows"] = int(subset.market_share_loss.eq(1).sum())
++            result[f"{name}_negative_rows"] = int(subset.market_share_loss.eq(0).sum())
++            if result[f"{name}_positive_rows"] + result[f"{name}_negative_rows"] != len(subset):
++                raise ValueError(f"Nonbinary {name} labels")
++        if sum(result[name] for name in TERMINAL_STAGES) != len(frame):
++            raise ValueError("Terminal stages do not sum to raw rows")
++        if result["input_rows_retained"] + result["excluded_nonpositive_value_or_quantity"] != len(frame):
++            raise ValueError("Raw input reconciliation failed")
++        if (result["excluded_origin_share_below_minimum"] + result["excluded_insufficient_history"] +
++                result["eligible_origin_rows"] != result["input_rows_retained"]):
++            raise ValueError("Origin eligibility reconciliation failed")
++        if (result["observed_labeled_rows"] + result["unobserved_target_coverage"] +
++                result["excluded_target_out_of_range"] != result["eligible_origin_rows"]):
++            raise ValueError("Target-state reconciliation failed")
++        return result
++    overall = counts(audit)
++    by_commodity = {commodity: counts(audit[audit.commodity_code == commodity])
++                    for commodity in protocol["source_map"]}
++    for name in overall:
++        if sum(result[name] for result in by_commodity.values()) != overall[name]:
++            raise ValueError(f"Commodity accounting does not reconcile: {name}")
++    return {"overall": overall, "by_commodity": by_commodity,
++            "terminal_stage_names": list(TERMINAL_STAGES),
++            "stage_definitions": STAGE_DEFINITIONS}
+diff --git a/ml/models/market_risk/protocol.json b/ml/models/market_risk/protocol.json
+new file mode 100644
+index 0000000..5cce0c2
+--- /dev/null
++++ b/ml/models/market_risk/protocol.json
+@@ -0,0 +1,38 @@
++{
++  "version": "market-risk-v1",
++  "source_map": {
++    "COFFEE": "faostat_detailed_trade_matrix_coffee",
++    "PEPPER": "faostat_detailed_trade_matrix_pepper",
++    "RUBBER": "faostat_detailed_trade_matrix_rubber"
++  },
++  "commodity_names": {"COFFEE": "Coffee", "PEPPER": "Pepper", "RUBBER": "Rubber"},
++  "reporter_m49": "704",
++  "flow": "EXPORT",
++  "scope": "PARTNER_MATRIX",
++  "horizon_years": 2,
++  "minimum_origin_share": 0.01,
++  "coverage_min_ratio": 0.8,
++  "minimum_validation_positives": 10,
++  "splits": {"train": [2015, 2016, 2017], "validation": [2019], "test": [2020, 2021]},
++  "selection_metric": "PR_AUC",
++  "selection_tolerance_pr_auc": 0.02,
++  "baseline_rule": {
++    "components": ["top_five_partner", "negative_one_year_share_change", "share_cv_above_train_median"],
++    "score": "one third for each true component; heuristic, not probability",
++    "threshold": 1.0
++  },
++  "logistic_grid_C": [0.1, 1.0],
++  "xgboost_grid_depth": [2, 3],
++  "xgboost_fixed": {"n_estimators": 80, "learning_rate": 0.05, "subsample": 0.8, "colsample_bytree": 0.8, "reg_lambda": 5, "random_state": 42, "n_jobs": 1},
++  "rolling_origin_years": [2017, 2018, 2019, 2020, 2021],
++  "bootstrap": {"seed": 42, "resamples": 500, "minimum_positive_support": 10},
++  "structural_monitor": {
++    "latest_observed_year_only": true,
++    "score_components_equal_weight": ["dependency_component", "deterioration_component", "volatility_component"],
++    "reason_threshold": 0.75,
++    "watchlist_top_per_commodity": 5,
++    "tie_break": ["structural_watch_score_desc", "exposure_value_usd_desc", "partner_m49_code_asc"]
++  },
++  "stress_scenarios": [0.2, 0.4, 0.6],
++  "feature_names": ["trade_value_usd", "trade_quantity_tonnes", "unit_value_usd_tonne", "value_share", "partner_rank", "cr1", "cr5", "hhi", "partner_count", "value_change_1y", "value_change_2y", "quantity_change_1y", "quantity_change_2y", "unit_value_change_1y", "unit_value_change_2y", "share_change_1y", "share_change_2y", "share_cv_3y", "unit_value_cv_3y", "consecutive_years_present"]
++}
+diff --git a/ml/models/market_risk/structural_analysis.ipynb b/ml/models/market_risk/structural_analysis.ipynb
+new file mode 100644
+index 0000000..2e99a91
+--- /dev/null
++++ b/ml/models/market_risk/structural_analysis.ipynb
+@@ -0,0 +1,194 @@
++{
++ "cells": [
++  {
++   "cell_type": "markdown",
++   "metadata": {},
++   "source": [
++    "# Phân tích cấu trúc thị trường — phần Dư\n",
++    "\n",
++    "Đọc artifact của một Gold batch đã công bố. Đây là phân tích lịch sử, không phải dự báo hiện thời hoặc cảnh báo ML. Chạy từ repository gốc với ML runtime; không ghi vào Gold.\n"
++   ],
++   "id": "fa3b5b01"
++  },
++  {
++   "cell_type": "code",
++   "metadata": {},
++   "source": [
++    "from pathlib import Path\n",
++    "from ml.models.market_risk.artifacts import resolve_run\n",
++    "import hashlib\n",
++    "import json\n",
++    "import matplotlib.pyplot as plt\n",
++    "import pandas as pd\n",
++    "from IPython.display import display\n",
++    "\n",
++    "RUN = resolve_run()\n",
++    "metrics = json.loads((RUN/'metrics.json').read_text(encoding='utf-8'))\n",
++    "for name, digest in metrics['artifact_sha256'].items():\n",
++    "    assert hashlib.sha256((RUN/name).read_bytes()).hexdigest() == digest, name\n",
++    "assert metrics['latest_data_year'] == 2023\n",
++    "assert metrics['operational_approval_status'] == 'DO_NOT_DEPLOY'\n",
++    "universe = pd.read_csv(RUN/'market_monitoring_universe.csv', dtype={'partner_m49_code':str})\n",
++    "watchlist = pd.read_csv(RUN/'market_watchlist.csv', dtype={'partner_m49_code':str})\n",
++    "stress = pd.read_csv(RUN/'stress_test.csv', dtype={'partner_m49_code':str})\n",
++    "assert len(universe) == 54 and len(watchlist) == 15 and len(stress) == 45\n",
++    "print('Gold batch:', metrics['gold_batch_id'], 'Năm quan sát cuối:', metrics['latest_data_year'])\n"
++   ],
++   "execution_count": null,
++   "outputs": [],
++   "id": "07ac7a00"
++  },
++  {
++   "cell_type": "markdown",
++   "id": "65851277",
++   "metadata": {},
++   "source": [
++    "## 1. Từ nguồn đến nhãn hợp lệ\n",
++    "\n",
++    "Các cột sau là các tập lồng nhau, không cộng chúng với nhau. `UNOBSERVED` nghĩa là thiếu độ bao phủ năm đích, không phải nhãn âm.\n"
++   ]
++  },
++  {
++   "cell_type": "code",
++   "id": "5aedd711",
++   "metadata": {},
++   "source": [
++    "from ml.models.market_risk.input import load_input\n",
++    "from ml.models.market_risk.panel import build_panel, load_protocol\n",
++    "source, source_manifest = load_input(metrics['gold_batch_id'])\n",
++    "assert source_manifest['csv_sha256'] == metrics['input_sha256']\n",
++    "panel = build_panel(source, load_protocol())\n",
++    "pop = metrics['population_accounting']['overall']\n",
++    "assert pop['input_rows_retained'] == len(source)\n",
++    "labels = ['Nguồn scoped','Input hợp lệ','Origin đủ điều kiện','Có nhãn quan sát']\n",
++    "counts = [pop['raw_source_rows'],pop['input_rows_retained'],pop['eligible_origin_rows'],pop['observed_labeled_rows']]\n",
++    "fig,ax=plt.subplots(figsize=(8,3.5))\n",
++    "ax.bar(labels,counts,color=['#486274','#43806f','#75513a','#8b547a'])\n",
++    "ax.set_ylabel('Số quan hệ mặt hàng–đối tác–năm')\n",
++    "ax.set_title('Population accounting: tập lồng nhau')\n",
++    "for i,value in enumerate(counts): ax.text(i,value+20,str(value),ha='center')\n",
++    "plt.xticks(rotation=15,ha='right')\n",
++    "plt.tight_layout()\n",
++    "plt.show()\n",
++    "print('Train/validation/test positives:',pop['train_positive_rows'],pop['validation_positive_rows'],pop['test_positive_rows'])\n"
++   ],
++   "execution_count": null,
++   "outputs": []
++  },
++  {
++   "cell_type": "markdown",
++   "id": "517ebcbe",
++   "metadata": {},
++   "source": [
++    "## 2. Mức tập trung thị trường\n",
++    "\n",
++    "CR1 là thị phần đối tác lớn nhất, CR5 là tổng thị phần năm đối tác lớn nhất, HHI là tổng bình phương thị phần. Số đối tác được vẽ cùng để nhận biết thay đổi độ bao phủ nguồn.\n"
++   ]
++  },
++  {
++   "cell_type": "code",
++   "id": "7eb1b590",
++   "metadata": {},
++   "source": [
++    "trend = panel.groupby(['commodity_code','origin_year'],as_index=False)[['cr1','cr5','hhi','partner_count']].first()\n",
++    "fig,axes=plt.subplots(2,2,figsize=(10,6),sharex=True)\n",
++    "for ax,field in zip(axes.flat,['cr1','cr5','hhi','partner_count']):\n",
++    "    for commodity,rows in trend.groupby('commodity_code'):\n",
++    "        ax.plot(rows.origin_year,rows[field],marker='.',label=commodity)\n",
++    "    ax.set_title(field.upper() if field!='partner_count' else 'Số đối tác quan sát')\n",
++    "    ax.grid(alpha=.2)\n",
++    "axes[0,0].legend()\n",
++    "plt.tight_layout()\n",
++    "plt.show()\n"
++   ],
++   "execution_count": null,
++   "outputs": []
++  },
++  {
++   "cell_type": "markdown",
++   "metadata": {},
++   "source": [
++    "## 3. Danh sách đối tác cần theo dõi\n",
++    "\n",
++    "Điểm theo dõi cấu trúc là heuristic từ dependency, deterioration và volatility. Điểm không phải xác suất; chỉ so sánh trong cùng mặt hàng và năm. Kim ngạch là bối cảnh phơi nhiễm.\n"
++   ],
++   "id": "82e789ee"
++  },
++  {
++   "cell_type": "code",
++   "metadata": {},
++   "source": [
++    "fig, axes = plt.subplots(1, 3, figsize=(13, 4), sharey=True)\n",
++    "for ax, commodity in zip(axes, ['COFFEE','PEPPER','RUBBER']):\n",
++    "    rows = universe[universe.commodity_code.eq(commodity)]\n",
++    "    selected = watchlist[watchlist.commodity_code.eq(commodity)]\n",
++    "    ax.scatter(rows.trade_value_usd/1e6, rows.structural_watch_score, alpha=.45, label='Quan sát 2023')\n",
++    "    ax.scatter(selected.trade_value_usd/1e6, selected.structural_watch_score, color='darkorange', label='Top 5')\n",
++    "    ax.set_title(commodity)\n",
++    "    ax.set_xlabel('Kim ngạch quan sát (triệu USD)')\n",
++    "    ax.grid(alpha=.2)\n",
++    "axes[0].set_ylabel('Điểm theo dõi cấu trúc (heuristic)')\n",
++    "axes[0].legend()\n",
++    "plt.tight_layout()\n",
++    "plt.show()\n",
++    "display(watchlist[['commodity_code','partner_name','trade_value_usd','value_share','structural_watch_score','priority_rank_within_commodity','reason_1','reason_2','reason_3']].sort_values(['commodity_code','priority_rank_within_commodity']))\n"
++   ],
++   "execution_count": null,
++   "outputs": [],
++   "id": "bfc3ddb3"
++  },
++  {
++   "cell_type": "markdown",
++   "metadata": {},
++   "source": [
++    "## 4. Kịch bản phơi nhiễm giả định\n",
++    "\n",
++    "Mỗi tỷ lệ 20%, 40%, 60% áp dụng lên kim ngạch gốc của 5 đối tác được theo dõi trong từng mặt hàng. `scenario_exposure_usd = trade_value_usd × reduction_fraction`; đây không phải tổn thất được dự báo.\n"
++   ],
++   "id": "f9cd8251"
++  },
++  {
++   "cell_type": "code",
++   "metadata": {},
++   "source": [
++    "assert set(stress.reduction_fraction.round(1)) == {0.2,0.4,0.6}\n",
++    "assert not stress.duplicated(['commodity_code','partner_m49_code','origin_year','reduction_fraction']).any()\n",
++    "assert ((stress.scenario_exposure_usd - stress.trade_value_usd*stress.reduction_fraction).abs() < 1).all()\n",
++    "summary = stress.groupby(['commodity_code','reduction_fraction'], as_index=False).scenario_exposure_usd.sum()\n",
++    "pivot = summary.pivot(index='commodity_code',columns='reduction_fraction',values='scenario_exposure_usd')/1e6\n",
++    "pivot.plot.bar(figsize=(9,4),rot=0)\n",
++    "plt.ylabel('Phơi nhiễm giả định (triệu USD)')\n",
++    "plt.xlabel('Mặt hàng')\n",
++    "plt.title('Kịch bản giảm kim ngạch ở 5 đối tác theo dõi mỗi mặt hàng')\n",
++    "plt.grid(axis='y',alpha=.2)\n",
++    "plt.tight_layout()\n",
++    "plt.show()\n"
++   ],
++   "execution_count": null,
++   "outputs": [],
++   "id": "c06d11c8"
++  },
++  {
++   "cell_type": "markdown",
++   "metadata": {},
++   "source": [
++    "## Kết luận diễn giải\n",
++    "\n",
++    "Watchlist phản ánh cấu trúc thương mại đã quan sát đến 2023. Stress chỉ trả lời câu hỏi *nếu* một mức giảm xảy ra thì phơi nhiễm bao nhiêu. Không suy ra xác suất, quan hệ nhân quả hoặc khả năng thay thế đối tác.\n"
++   ],
++   "id": "aea4cfad"
++  }
++ ],
++ "metadata": {
++  "kernelspec": {
++   "display_name": "Python 3",
++   "language": "python",
++   "name": "python3"
++  },
++  "language_info": {
++   "name": "python"
++  }
++ },
++ "nbformat": 4,
++ "nbformat_minor": 5
++}
+diff --git a/ml/models/market_risk/watchlist.py b/ml/models/market_risk/watchlist.py
+new file mode 100644
+index 0000000..4b47d89
+--- /dev/null
++++ b/ml/models/market_risk/watchlist.py
+@@ -0,0 +1,167 @@
++"""Observed structural monitoring, independent of target labels and ML scores."""
++
++import json
++
++import numpy as np
++import pandas as pd
++
++
++GRAIN = ["commodity_code", "partner_m49_code", "origin_year"]
++UNIVERSE_SCOPE = "ALL_ELIGIBLE_LATEST_OBSERVED_ROWS"
++WATCH_SCOPE = "TOP_5_PER_COMMODITY"
++WATCH_POLICY = "STRUCTURAL_SCORE_DESC__EXPOSURE_VALUE_DESC__PARTNER_M49_ASC"
++REASON_RULES = (
++    ("DETERIORATION", "deterioration_component", "Recent market-share deterioration",
++     "Observed share-change context", "recent_share_decline"),
++    ("DEPENDENCY", "dependency_component", "High partner dependency",
++     "Observed dependency context", "value_share"),
++    ("VOLATILITY", "volatility_component", "High observed market-share volatility",
++     "Observed volatility context", "share_cv_3y"),
++    ("EXPOSURE", "exposure_value_percentile_within_commodity", "High export exposure",
++     "Observed exposure context", "exposure_value_usd"),
++    ("CONCENTRATION", "hhi_percentile_within_commodity",
++     "High commodity-market concentration", "Observed concentration context", "hhi"),
++)
++
++
++def _scaled(series):
++    values = series.astype(float).fillna(0).clip(lower=0)
++    ceiling = float(values.max())
++    return values / ceiling if ceiling > 0 else values * 0
++
++
++def _reasons(row, threshold):
++    candidates = []
++    for order, (name, component, high_text, fallback_text, raw_name) in enumerate(REASON_RULES):
++        value = float(row[component])
++        candidates.append((value, order, name, component, high_text, fallback_text,
++                           raw_name, float(row[raw_name])))
++    candidates.sort(key=lambda item: (-item[0], item[1]))
++    high = [item for item in candidates if item[0] >= threshold]
++    chosen = high[:3] + [item for item in candidates if item[0] < threshold][:max(0, 3 - len(high))]
++    output = {}
++    for index, (value, _, name, component, high_text, fallback_text,
++                raw_name, raw_value) in enumerate(chosen, 1):
++        is_high = value >= threshold
++        output[f"reason_{index}"] = high_text if is_high else fallback_text
++        output[f"reason_{index}_source"] = json.dumps({
++            "component": name, "raw_feature": raw_name, "raw_value": raw_value,
++            "normalized_score": value,
++            "condition": f">= {threshold}" if is_high else "fallback",
++        }, sort_keys=True)
++    return pd.Series(output)
++
++
++def build_monitoring_universe(panel, protocol, lineage):
++    """All complete structural-feature origins in the latest observed year."""
++    required_lineage = {"gold_batch_id", "input_sha256", "protocol_sha256"}
++    if required_lineage - set(lineage):
++        raise ValueError("Missing monitor lineage")
++    features = ["trade_value_usd", "trade_quantity_tonnes", "unit_value_usd_tonne",
++                "value_share", "partner_rank", "hhi", "share_change_1y",
++                "share_change_2y", "share_cv_3y", "unit_value_cv_3y"]
++    eligible = panel[panel.exclusion_reason.eq("")].copy()
++    eligible = eligible.replace([np.inf, -np.inf], np.nan).dropna(subset=features)
++    if eligible.empty:
++        raise ValueError("No complete eligible observed origin for structural monitor")
++    latest = int(eligible.origin_year.max())
++    data = eligible[eligible.origin_year == latest].copy()
++    data["commodity_name"] = data.commodity_code.map(protocol["commodity_names"])
++    if data.commodity_name.isna().any():
++        raise ValueError("Unknown commodity name")
++    result = []
++    for _, group in data.groupby(["commodity_code", "origin_year"], sort=True):
++        group = group.copy()
++        group["exposure_value_usd"] = group.trade_value_usd
++        group["exposure_share"] = group.value_share
++        group["exposure_value_percentile_within_commodity"] = group.exposure_value_usd.rank(pct=True)
++        group["hhi_percentile_within_commodity"] = group.hhi.rank(pct=True)
++        group["dependency_component"] = (_scaled(group.value_share) +
++                                          _scaled(1 / group.partner_rank)) / 2
++        group["recent_share_decline"] = (group.share_change_1y.clip(upper=0).abs() +
++                                         group.share_change_2y.clip(upper=0).abs()) / 2
++        group["deterioration_component"] = _scaled(group.recent_share_decline)
++        volatility = (group.share_cv_3y + group.unit_value_cv_3y) / 2
++        group["volatility_component"] = _scaled(volatility)
++        names = protocol["structural_monitor"]["score_components_equal_weight"]
++        group["structural_watch_score"] = group[names].mean(axis=1)
++        result.append(group)
++    universe = pd.concat(result, ignore_index=True)
++    components = ["dependency_component", "deterioration_component",
++                  "volatility_component", "structural_watch_score"]
++    if not universe[components].apply(lambda col: col.between(0, 1)).all().all():
++        raise ValueError("Structural score outside [0,1]")
++    if universe.duplicated(GRAIN).any():
++        raise ValueError("Duplicate structural monitor grain")
++    universe = universe.sort_values(["commodity_code", "structural_watch_score",
++                                     "exposure_value_usd", "partner_m49_code"],
++                                    ascending=[True, False, False, True]).reset_index(drop=True)
++    universe["priority_rank_within_commodity"] = universe.groupby("commodity_code").cumcount() + 1
++    global_order = universe.sort_values(["structural_watch_score", "exposure_value_usd",
++                                         "commodity_code", "partner_m49_code"],
++                                        ascending=[False, False, True, True]).index
++    universe["priority_rank_global_normalized"] = pd.Series(range(1, len(universe) + 1),
++                                                              index=global_order).sort_index().to_numpy()
++    threshold = protocol["structural_monitor"]["reason_threshold"]
++    universe = universe.join(universe.apply(lambda row: _reasons(row, threshold), axis=1))
++    universe = universe.rename(columns={"unit_value_usd_tonne": "unit_value_usd_per_tonne"})
++    columns = ("commodity_code", "commodity_name", "partner_m49_code", "partner_name",
++               "origin_year", "trade_value_usd", "trade_quantity_tonnes",
++               "unit_value_usd_per_tonne", "value_share", "partner_rank", "cr1", "cr5",
++               "hhi", "partner_count", "value_change_1y", "value_change_2y",
++               "quantity_change_1y", "quantity_change_2y", "unit_value_change_1y",
++               "unit_value_change_2y", "share_change_1y", "share_change_2y",
++               "share_cv_3y", "unit_value_cv_3y", "consecutive_years_present",
++               "exposure_value_usd", "exposure_share",
++               "exposure_value_percentile_within_commodity", "hhi_percentile_within_commodity",
++               "dependency_component", "deterioration_component", "volatility_component",
++               "structural_watch_score", "priority_rank_within_commodity",
++               "priority_rank_global_normalized", "reason_1", "reason_2", "reason_3",
++               "reason_1_source", "reason_2_source", "reason_3_source")
++    universe = universe[list(columns)].copy()
++    for key in required_lineage:
++        universe[key] = lineage[key]
++    universe["analysis_status"] = "HISTORICAL_STRUCTURAL_MONITOR"
++    universe["not_a_forecast"] = True
++    universe["not_approved_for_alerting"] = True
++    universe["latest_observed_origin_year"] = latest
++    universe["selection_scope"] = UNIVERSE_SCOPE
++    universe["selection_policy"] = "COMPLETE_MONITORING_UNIVERSE"
++    return universe
++
++
++def build_watchlist(universe, protocol):
++    """Fixed top five per commodity from the complete monitoring universe."""
++    if protocol["structural_monitor"]["watchlist_top_per_commodity"] != 5:
++        raise ValueError("Watchlist policy requires exactly five per commodity")
++    if not universe.selection_scope.eq(UNIVERSE_SCOPE).all():
++        raise ValueError("Watchlist requires complete monitoring universe")
++    watch = universe[universe.priority_rank_within_commodity.le(5)].copy()
++    watch["selection_scope"] = WATCH_SCOPE
++    watch["selection_policy"] = WATCH_POLICY
++    return watch.reset_index(drop=True)
++
++
++def build_stress(watchlist, protocol):
++    """Apply fixed hypothetical reductions to selected observed relationships."""
++    if not watchlist.selection_scope.eq(WATCH_SCOPE).all():
++        raise ValueError("Stress scenarios require selected watchlist")
++    rows = []
++    for reduction in protocol["stress_scenarios"]:
++        part = watchlist[["commodity_code", "partner_m49_code", "origin_year",
++                          "priority_rank_within_commodity", "exposure_value_usd",
++                          "trade_value_usd",
++                          "gold_batch_id", "input_sha256", "protocol_sha256"]].copy()
++        part["reduction_fraction"] = reduction
++        part["scenario_exposure_usd"] = part.exposure_value_usd * reduction
++        part["scenario_kind"] = "HYPOTHETICAL_EXPOSURE"
++        part["not_a_forecast"] = True
++        part["not_expected_loss"] = True
++        part["scenario_disclaimer"] = "Hypothetical exposure from observed origin value; not a forecast"
++        rows.append(part)
++    output = pd.concat(rows, ignore_index=True)
++    if output.scenario_exposure_usd.lt(0).any() or output.duplicated(
++            GRAIN + ["reduction_fraction"]).any():
++        raise ValueError("Invalid stress scenario grain or negative exposure")
++    return output.sort_values(["commodity_code", "priority_rank_within_commodity",
++                               "reduction_fraction"]).reset_index(drop=True)
+diff --git a/tests/ml/test_market_risk.py b/tests/ml/test_market_risk.py
+new file mode 100644
+index 0000000..8ed72d7
+--- /dev/null
++++ b/tests/ml/test_market_risk.py
+@@ -0,0 +1,80 @@
++import unittest
++
++import pandas as pd
++
++from ml.models.market_risk.input import validate_input, verify_pointer
++from ml.models.market_risk.baseline import baseline_score
++from ml.models.market_risk.panel import build_panel, load_protocol
++
++
++class MarketRiskTests(unittest.TestCase):
++    def setUp(self):
++        self.protocol = load_protocol()
++
++    def fixture(self):
++        rows = []
++        for year in range(2012, 2023):
++            partners = ["276", "392", "840"]
++            if year <= 2015:
++                partners.append("124")
++            if year == 2020:
++                partners = ["276"]
++            for partner in partners:
++                value = {"276": 100.0, "392": 70.0, "840": 40.0, "124": 15.0}[partner]
++                rows.append(dict(commodity_code="COFFEE", partner_m49_code=partner,
++                                 partner_name=partner, calendar_year=year,
++                                 trade_value_usd=value, trade_quantity_tonnes=value / 2,
++                                 record_source_code="faostat_detailed_trade_matrix_coffee",
++                                 observation_set_id="set", trade_partner_key=f"{year}-{partner}",
++                                 trade_flow_code="EXPORT", statistical_scope_code="PARTNER_MATRIX",
++                                 reporter_m49_code="704", partner_country_type="COUNTRY",
++                                 valuation_basis_code="AS_PUBLISHED"))
++        return pd.DataFrame(rows)
++
++    def test_protocol_and_source_validation(self):
++        self.assertEqual(self.protocol["horizon_years"], 2)
++        self.assertEqual(self.protocol["selection_metric"], "PR_AUC")
++        frame = self.fixture()
++        validate_input(frame, self.protocol)
++        bad = frame.copy()
++        bad.loc[0, "record_source_code"] = "un_comtrade_annual"
++        with self.assertRaisesRegex(ValueError, "Source/commodity"):
++            validate_input(bad, self.protocol)
++        bad = pd.concat([frame, frame.iloc[[0]]], ignore_index=True)
++        with self.assertRaisesRegex(ValueError, "Duplicate"):
++            validate_input(bad, self.protocol)
++
++    def test_pointer_movement_fails(self):
++        with self.assertRaisesRegex(RuntimeError, "moved"):
++            verify_pointer([{"active_gold_batch_id": "a", "generation": 1}],
++                           [{"active_gold_batch_id": "b", "generation": 2}])
++
++    def test_coverage_and_future_feature_isolation(self):
++        frame = self.fixture()
++        panel = build_panel(frame, self.protocol)
++        self.assertTrue(panel[(panel.origin_year == 2018) &
++                              panel.exclusion_reason.eq("")].label_status.eq("UNOBSERVED").all())
++        lost = panel[(panel.origin_year == 2015) & (panel.partner_m49_code == "124")].iloc[0]
++        self.assertEqual(lost.label_status, "OBSERVED")
++        self.assertEqual(lost.market_share_loss, 1)
++        self.assertAlmostEqual(panel[(panel.commodity_code == "COFFEE") &
++                                     (panel.origin_year == 2015)].value_share.sum(), 1)
++        future = frame.copy()
++        future.loc[future.calendar_year >= 2020, "trade_value_usd"] *= 100
++        changed = build_panel(future, self.protocol)
++        names = self.protocol["feature_names"]
++        a = panel[panel.origin_year == 2019].sort_values("partner_m49_code")[names].reset_index(drop=True)
++        b = changed[changed.origin_year == 2019].sort_values("partner_m49_code")[names].reset_index(drop=True)
++        pd.testing.assert_frame_equal(a, b)
++
++    def test_rule_threshold_cannot_flag_everyone_at_zero(self):
++        frame = pd.DataFrame({"partner_rank": [1, 8], "share_change_1y": [-0.2, 0.2],
++                              "share_cv_3y": [0.8, 0.1]})
++        score = baseline_score(frame, 0.5)
++        threshold = self.protocol["baseline_rule"]["threshold"]
++        self.assertGreater(threshold, 0)
++        self.assertEqual(list(score >= threshold), [True, False])
++
++
++if __name__ == "__main__":
++    unittest.main()
