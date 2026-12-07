@@ -1,8 +1,4 @@
-"""XGBoost candidate extracted for independent team ownership.
-
-The shared pipeline supplies train/validation/test splits and evaluation.
-Class weight must be calculated from training labels only.
-"""
+"""XGBoost candidate owned by the XGBoost workstream."""
 
 import numpy as np
 from sklearn.impute import SimpleImputer
@@ -11,12 +7,12 @@ from xgboost import XGBClassifier
 
 
 def build_xgboost_candidate(depth, train_y, protocol):
-    """Match the canonical XGBoost branch in market_risk/models.py."""
+    """Compute class weight from train labels only, then build a fixed candidate."""
     labels = np.asarray(train_y)
-    positives = int(labels.sum())
-    if positives <= 0 or positives >= len(labels):
+    positive = int(labels.sum())
+    if positive <= 0 or positive >= len(labels):
         raise ValueError("Training labels must contain both classes")
-    weight = float((len(labels) - positives) / positives)
+    weight = float((len(labels) - positive) / positive)
     return Pipeline([
         ("imputer", SimpleImputer(strategy="median", keep_empty_features=True)),
         ("classifier", XGBClassifier(

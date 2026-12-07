@@ -1,0 +1,11 @@
+# Generated shared input and individual experiment outputs are reproducible.
+data/robusta_world/
+data/export_market_risk/
+models/market_risk/outputs/*
+archive/robusta_price/xgboost/outputs/*
+!archive/robusta_price/xgboost/outputs/.gitkeep
+models/*/outputs/*
+!models/*/outputs/.gitkeep
+**/.ipynb_checkpoints/
+**/__pycache__/
+.venv/
