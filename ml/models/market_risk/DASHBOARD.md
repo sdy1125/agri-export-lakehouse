@@ -36,6 +36,32 @@ heuristic, not an ML probability or a forecast.
 
 > Monitoring universe gồm mọi quan hệ đủ feature tại năm quan sát gần nhất; watchlist là Top 5 theo từng mặt hàng. Exposure và M49 chỉ phá hòa theo quy tắc cố định.
 
-Filters: commodity, observed origin year, partner and Gold batch. Display the
-2023 latest observed year and `DO_NOT_DEPLOY` prominently on every research
-view. No native Metabase objects are created by this package.
+## Research-only Metabase publication
+
+The publisher validates one explicitly named immutable run and appends flat
+tables to `iceberg.ml_research`. Its default mode does not contact Trino:
+
+```bash
+ml/.venv/bin/python -m ml.models.market_risk.metabase_publish --run-dir ml/models/market_risk/outputs/runs/<batch>/<protocol>-<code> --dry-run
+ml/.venv/bin/python -m ml.models.market_risk.metabase_publish --run-dir ml/models/market_risk/outputs/runs/<batch>/<protocol>-<code> --apply
+ml/.venv/bin/python -m ml.models.market_risk.metabase_publish --run-dir ml/models/market_risk/outputs/runs/<batch>/<protocol>-<code> --verify
+```
+
+The separate Metabase provisioner requires the exact derived run ID and an
+API key for live operations. It uses the existing Trino connection, adds
+three dashboards to the existing `ml` collection on `localhost:3001`, and never writes the Metabase
+application database directly:
+
+```bash
+MB_API_KEY=<key> ml/.venv/bin/python scripts/metabase_market_risk_dashboards.py --run-id <batch>--<protocol12>--<code12> --apply
+MB_API_KEY=<key> ml/.venv/bin/python scripts/metabase_market_risk_dashboards.py --run-id <batch>--<protocol12>--<code12> --verify
+```
+
+Dashboard 01 filters run and commodity; dashboard 02 filters run and model;
+dashboard 03 filters run, commodity and partner. The run parameter is mapped
+to every card. Model scorecards and curves are historical research diagnostics.
+The watchlist and stress charts use observed structure, independent of ML
+labels or score. `DO_NOT_DEPLOY` remains visible in the dashboards.
+
+Publication requires an explicitly provided run directory. If no run or API
+key is supplied, no live research table or Metabase object is created.

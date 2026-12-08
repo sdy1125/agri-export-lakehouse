@@ -54,9 +54,11 @@ observed outcome, structural watch score versus observed partner share, and
 and reasons beside the structural scatter. The ML branch and the independent
 structural-monitor branch stay separate because this batch does not pass model
 selection. Run it from the repository root with the project ML environment.
-The opening diagram shows the general FAOSTAT → Bronze/Silver/Gold → ML and
-structural analysis flow. Its dashed Metabase box is a planned dashboard, not
-a deployed one; batch counts and quality decisions appear in later sections.
+The opening diagram is a simple Gold → Trino → Python analysis → results flow.
+It omits implementation details of feature engineering and time splits. The
+dashed Metabase box reflects the notebook's original plan; three research
+dashboards are now deployed separately through the provisioner described in
+`DASHBOARD.md`. Batch counts and quality decisions appear in later sections.
 
 Two further executed notebooks present the two ML candidate families separately:
 

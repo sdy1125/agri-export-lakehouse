@@ -15,6 +15,7 @@ ml/reports/
 !/README.md
 !ml/models/market_risk/README.md
 !ml/models/market_risk/DASHBOARD.md
+!ml/models/market_risk/PHAN_CONG_3_THANH_VIEN.md
 !ml/archive/robusta_price/README.md
 !reports/ml/MARKET_RISK_IMPLEMENTATION_REPORT.md
 *.doc
