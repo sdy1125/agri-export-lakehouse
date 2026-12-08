@@ -258,18 +258,11 @@ blocking checks pass. The active Silver and Gold versions are selected through
 their publication pointers, so a failed candidate does not replace the
 published release.
 
-## Experimental ML backtest
+## Global Supply Archetypes
 
-The `ml/` code tests Gaussian Naive Bayes, SARIMA and XGBoost on the published
-monthly world reference price of Robusta. It does not publish forecasts into
-Gold. From the repository root, with Trino running:
-
-```bash
-python3 -m venv ml/.venv
-ml/.venv/bin/python -m pip install -r ml/requirements.txt
-ml/.venv/bin/python -m ml.run_all --batch-id <published-gold-batch> --export
-```
-
-The command pins a Gold input manifest, checks the train/validation/test
-schedule and writes local backtest reports under `ml/reports/`. These reports
-are excluded from Git.
+Module `ml/models/global_supply_archetypes` phân nhóm hồ sơ nguồn cung lịch sử
+bằng KMeans, chỉ đọc FAOSTAT Production từ Gold published. Xem README của module
+để export input bất biến, chạy feasibility gate và notebook. Không ghi Gold.
+Final validation tách source DQ, membership stability và nhãn median/IQR; xem
+[báo cáo final](reports/ml/GLOBAL_SUPPLY_ARCHETYPES_FINAL_VALIDATION_REPORT.md)
+và dashboard Metabase hiện có (ID 11).
