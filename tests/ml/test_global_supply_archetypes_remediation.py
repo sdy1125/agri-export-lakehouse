@@ -157,20 +157,17 @@ class RemediationRegressionTests(unittest.TestCase):
         self.assertEqual(len(api.dashboard['dashcards']),2)
         mutations=len(api.writes);provision(api,specs,2,'apply');self.assertEqual(len(api.writes),mutations)
 
-    def test_dashboard_closest_share_peers_limited_to_five(self):
-        import re
+    def test_dashboard_reference_selection_matches_shared_artifact_logic(self):
         from tests.ml.test_global_supply_archetypes import labelled
         from scripts.metabase_global_supply_archetypes import cards
+        from ml.models.global_supply_archetypes.clustering import reference_context
         p,_,_=build_profiles(fixture());p['cluster_id']=0;p=labelled(p)
         specs=cards({'run_status':'SUCCESS','selected_k':2},p,pd.DataFrame())
-        sql=specs[4]['sql']
-        actual=re.findall(r"\('Cà phê','Quốc gia cùng hồ sơ','([^']+)'",sql)
-        coffee=p[p.commodity_code.eq('COFFEE')];v=coffee[coffee.country_m49_code.eq('704')].iloc[0]
-        others=coffee[~coffee.country_m49_code.eq('704')].copy();others['distance']=(others.global_production_share_end-v.global_production_share_end).abs()
-        expected=others.sort_values(['distance','production_cagr_10y','country_m49_code'],ascending=[True,False,True]).head(5).country_name.tolist()
-        self.assertEqual(actual,expected)
-        self.assertIn('Còn 6 quốc gia cùng hồ sơ',sql)
-        self.assertEqual(sql.count("'Quốc gia cùng hồ sơ'"),15)
+        references=reference_context(p)
+        self.assertEqual(len(references),9)
+        for _,r in references.iterrows():self.assertIn(r.country_name,specs[4]['sql'])
+        self.assertEqual(specs[4]['sql'].count("'Cùng nhóm, gần nhất đa biến'"),6)
+        self.assertEqual(specs[4]['sql'].count("'Nhà sản xuất lớn (bối cảnh)'"),3)
         self.assertEqual(specs[3]['name'],'Trung vị hồ sơ các quốc gia thuộc nhóm trong mặt hàng đang xem')
 
     def test_failure_text_cards_bind_dropdown(self):

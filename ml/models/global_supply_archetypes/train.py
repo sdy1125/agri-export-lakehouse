@@ -12,7 +12,12 @@ import sklearn
 
 from .input import HERE, sha, json_bytes, load_input
 from .features import build_profiles, standardize, FEATURES, FORMULAS, MODEL_FEATURES
-from .clustering import evaluate, select_k, interpret, vietnam_context, correlation_diagnostic, cluster_diagnostics, sensitivity
+from .clustering import (
+    evaluate, select_k, interpret, vietnam_context, correlation_diagnostic,
+    cluster_diagnostics, sensitivity, country_observation, BASELINE_PROTOCOL,
+    WINDOW_PROTOCOL, reference_context, vietnam_insights, baseline_comparison,
+    window_sensitivity,
+)
 
 
 def code_sha():
@@ -162,6 +167,7 @@ def run(frame,lineage,output_root=None,source_rows=None):
                 final=pd.DataFrame(x,columns=['scaled_'+f for f in names]).assign(cluster_id=p.cluster_id).groupby('cluster_id').mean()
                 centroids=centroids.merge(final,on='cluster_id')
                 p=p.merge(centroids[['cluster_id','cluster_interpretation','cluster_short_label','cluster_display_label','interpretation_evidence']],on='cluster_id',how='left')
+                p['country_observation']=p.apply(country_observation,axis=1)
                 csv('country_commodity_profiles.csv',p)
                 csv('cluster_profile_summary.csv',centroids)
                 raw_means=p.groupby('cluster_id')[FEATURES].mean().add_prefix('raw_mean_')
@@ -176,6 +182,19 @@ def run(frame,lineage,output_root=None,source_rows=None):
             dq_logic=report,source_lineage=lineage,
             standardization='commodity sample std ddof=1, then StandardScaler population variance',
             scaler=None if scaler is None else dict(mean=scaler.mean_.tolist(),scale=scaler.scale_.tolist(),within_commodity=scaler.within_commodity_stats_))
+        if selected is not None:
+            # Declare comparison before computing outputs; these cannot affect selection.
+            js('baseline_protocol.json',BASELINE_PROTOCOL)
+            js('window_sensitivity_protocol.json',WINDOW_PROTOCOL)
+            csv('vietnam_reference_context.csv',reference_context(p))
+            csv('vietnam_insights.csv',vietnam_insights(p))
+            baseline,pairs,dispersion=baseline_comparison(p)
+            csv('baseline_comparison.csv',baseline)
+            csv('baseline_adjacent_pairs.csv',pairs)
+            csv('baseline_cluster_dispersion.csv',dispersion)
+            windows,window_report=window_sensitivity(frame,p,manifest)
+            csv('window_sensitivity.csv',windows)
+            js('window_sensitivity_summary.json',window_report)
         js('feature_manifest.json',manifest)
         metrics=dict(**lineage,protocol_sha256=protocol_sha,code_sha256=code,run_status=status,
                      selected_k=selected,model_selection=selection,

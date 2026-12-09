@@ -1,4 +1,9 @@
-"""Idempotent isolated Metabase dashboard; immutable run artifacts as SQL VALUES.
+"""Backup/restore specification for the Metabase dashboard maintained through its GUI.
+
+The Python specification preserves the agreed SQL, filters and layout. It is an
+optional recovery tool, not a runtime dependency of the existing dashboard.
+Immutable ML run artifacts supply the SQL VALUES; GUI edits must be reflected
+in this backup explicitly before it can restore those newer edits.
 
 No warehouse writes, no shared collection updates. --inventory is read-only.
 Use METABASE_URL and METABASE_API_KEY (or METABASE_SESSION) from the caller.
@@ -15,8 +20,10 @@ import pandas as pd
 ROOT=Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path: sys.path.insert(0,str(ROOT))
 from ml.models.global_supply_archetypes.train import verify_run
+from ml.models.global_supply_archetypes.clustering import country_observation, reference_context, LABEL_CAVEAT
 
-TITLE='Hồ sơ cạnh tranh nguồn cung toàn cầu'
+LEGACY_TITLE='Hồ sơ cạnh tranh nguồn cung toàn cầu'
+TITLE='Hồ sơ nguồn cung nông sản toàn cầu'
 OWNER='tlcn:global_supply_archetypes:v1'
 COMMODITIES={'COFFEE':'Cà phê','PEPPER':'Hồ tiêu','RUBBER':'Cao su'}
 
@@ -46,7 +53,7 @@ def commodity_parameter():
 
 def cards(metrics,profiles,context):
     window=metrics.get('historical_window','mười năm của run đã xác thực')
-    limits=f'Cửa sổ lịch sử: {window}. Chỉ phân nhóm hồ sơ tương đồng; không dự báo và không chứng minh nguyên nhân. Nhóm có thể mất cân đối; không phải taxonomy toàn cầu. Nhãn mô tả trung vị trên mẫu hiện tại, có thể đổi khi thay đổi thành viên. Giới hạn nhất quán measure được ghi trong tooltip của hồ sơ tương ứng. Xem notebook để kiểm tra chất lượng và nguồn tái lập.'
+    limits=f'Cửa sổ lịch sử: {window}. Tỷ trọng = sản lượng nước / tổng sản lượng các COUNTRY có đủ ba measure dương, hữu hạn trong năm, kể cả nước thiếu chuỗi 10 năm; phản ánh phạm vi Gold Production, không phải thị phần xuất khẩu. Chỉ phân nhóm hồ sơ tương đồng; không dự báo và không chứng minh nguyên nhân. Nhóm có thể mất cân đối; không phải taxonomy toàn cầu. Nhãn mô tả trung vị trên mẫu hiện tại, có thể đổi khi thay đổi thành viên. Giới hạn nhất quán measure được ghi trong tooltip của hồ sơ tương ứng. Xem notebook để kiểm tra chất lượng và nguồn tái lập.'
     if metrics.get('run_status')!='SUCCESS' or metrics.get('selected_k') not in [2,3,4]:
         reasons=metrics.get('model_selection',[])
         source_failure=metrics.get('run_status')=='DATA_QUALITY_FAILED' or any(r.get('source_pass') is False for r in reasons)
@@ -62,56 +69,51 @@ def cards(metrics,profiles,context):
     def table(f):
         out=pd.DataFrame({'Mặt hàng':f.commodity_code.map(COMMODITIES),'Quốc gia':f.country_name})
         out['Hồ sơ nguồn cung']=f.cluster_short_label
-        out['Diễn giải hồ sơ']=f.cluster_display_label
+        out['Nhóm hiển thị']=f.cluster_short_label.where(~f.country_m49_code.eq('704'),'★ Việt Nam')
+        out['Nhận xét quốc gia']=f.apply(country_observation,axis=1)
         out['Độ nhất quán các measure']=f['audit_status'].map({'COHERENT':'Các measure nhất quán theo kiểm tra số học','MEASURE_COHERENCE_LIMITATION':'Có giới hạn nhất quán giữa các measure; giữ yield Gold, không kết luận lỗi nguồn'}) if 'audit_status' in f else 'Không ghi nhận giới hạn coherence'
         out['Trung vị nhóm']=f.interpretation_evidence.map(lambda value: median_context(json.loads(value)))
         out['Biến động tăng trưởng năng suất']=f.yield_growth_volatility_10y
-        out['Thay đổi thị phần (điểm phần trăm)']=f.global_production_share_change_pp_10y*100
+        out['Thay đổi tỷ trọng sản lượng (điểm phần trăm)']=f.global_production_share_change_pp_10y*100
         out['Bằng chứng nhãn']=f.interpretation_evidence.map(lambda s: evidence_text(json.loads(s)))
-        for field,label in [('production_cagr_10y','Tăng trưởng sản lượng (%/năm)'),('area_harvested_cagr_10y','Tăng trưởng diện tích (%/năm)'),('yield_cagr_10y','Tăng trưởng năng suất (%/năm)'),('global_production_share_end','Thị phần toàn cầu (%)')]: out[label]=f[field]*100
+        for field,label in [('production_cagr_10y','Tăng trưởng sản lượng (%/năm)'),('area_harvested_cagr_10y','Tăng trưởng diện tích (%/năm)'),('yield_cagr_10y','Tăng trưởng năng suất (%/năm)'),('global_production_share_end','Tỷ trọng trong sản lượng toàn cầu (%)')]: out[label]=f[field]*100
         out[VOLATILITY]=f.production_growth_volatility_10y
         out['Cách đọc biến động']='Độ lệch chuẩn của 9 tăng trưởng log hằng năm (ddof=1); đơn vị log growth.'
         out['Sản lượng năm cuối (tấn)']=f.production_tonnes_end
         return out
     if profiles.groupby('cluster_id').size().max()/len(profiles)>=.60:
-        limits+=' Cấu trúc gồm khối nguồn cung phổ biến và các nhóm nổi bật, không phải các nhóm ngang hàng.'
+        limits+=' '+LABEL_CAVEAT+' Cấu trúc gồm khối nguồn cung phổ biến và các nhóm nổi bật, không phải các nhóm ngang hàng.'
     t=table(profiles);summary=[];peer_rows=[]
+    references=reference_context(profiles)
     for c,g in profiles.groupby('commodity_code',sort=True):
         v=g[g.country_m49_code.eq('704')].iloc[0]
-        summary.append({'Mặt hàng':COMMODITIES[c],'Quốc gia đủ hồ sơ':len(g),'Hồ sơ Việt Nam':v.cluster_display_label,'Bằng chứng trực tiếp':f"Việt Nam: tăng trưởng diện tích {v.area_harvested_cagr_10y:.2%}/năm, năng suất {v.yield_cagr_10y:.2%}/năm; thị phần năm cuối {v.global_production_share_end:.2%}."})
-        others=g[(g.cluster_id==v.cluster_id)&~g.country_m49_code.eq('704')].copy()
-        others['distance_to_vietnam_share']=(others.global_production_share_end-v.global_production_share_end).abs()
-        others=others.sort_values(['distance_to_vietnam_share','production_cagr_10y','country_m49_code'],ascending=[True,False,True])
-        selected=others.head(5);chosen=set(selected.country_m49_code)
+        summary.append({'Mặt hàng':COMMODITIES[c],
+                        'Hồ sơ Việt Nam':v.cluster_short_label+'\n'+LABEL_CAVEAT,
+                        'Bằng chứng trực tiếp':f'{int(v.window_start_year)}–{int(v.window_end_year)}; sản lượng cuối kỳ {v.production_tonnes_end:,.0f} tấn. '+country_observation(v)})
         vietnam=table(g[g.country_m49_code.eq('704')]).copy();vietnam.insert(1,'Vai trò','Việt Nam');peer_rows.append(vietnam)
-        if len(selected):
-            peers=table(selected).copy();peers.insert(1,'Vai trò','Quốc gia cùng hồ sơ');peer_rows.append(peers)
-        remaining=len(others)-len(selected)
-        if remaining:
-            row={col:None for col in t.columns};row.update({'Mặt hàng':COMMODITIES[c],'Quốc gia':f'Còn {remaining} quốc gia cùng hồ sơ','Vai trò':'Thông tin bổ sung'})
-            peer_rows.append(pd.DataFrame([row]))
-        top=g.sort_values(['global_production_share_end','production_cagr_10y','country_m49_code'],ascending=[False,False,True]).head(10)
-        top=top[~top.country_m49_code.isin(chosen|{'704'})]
-        if len(top):
-            top_table=table(top).copy();top_table.insert(1,'Vai trò','Quốc gia sản xuất lớn để đối chiếu');peer_rows.append(top_table)
+        selected=references[references.commodity_code.eq(c)]
+        for _,r in selected.iterrows():
+            item=table(g[g.country_m49_code.eq(r.country_m49_code)]).copy()
+            role='Cùng nhóm, gần nhất đa biến' if r.reference_role=='SAME_GROUP_NEAREST' else 'Nhà sản xuất lớn (bối cảnh)'
+            item.insert(1,'Vai trò',role);peer_rows.append(item)
     growth=t.groupby(['Mặt hàng','Hồ sơ nguồn cung'],as_index=False)[['Tăng trưởng sản lượng (%/năm)','Tăng trưởng diện tích (%/năm)','Tăng trưởng năng suất (%/năm)']].median()
     growth=growth.melt(id_vars=['Mặt hàng','Hồ sơ nguồn cung'],var_name='Chỉ tiêu',value_name='Tăng trưởng (%/năm)')
     def card(name,frame,display,settings=None,description=''):
         return dict(name=name,sql=inline_sql(frame),display=display,visualization_settings=settings or ({'column_settings':{json.dumps(['name',c],ensure_ascii=False,separators=(',',':')):{'text_wrapping':True} for c in frame.columns}} if display=='table' else {}),description=description)
-    tooltip=[json.dumps(['name',c],ensure_ascii=False,separators=(',',':')) for c in t]
-    return [card('Kết luận nhanh',pd.DataFrame(summary),'table'),
+    tooltip=[json.dumps(['name',c],ensure_ascii=False,separators=(',',':')) for c in t if c not in ['Bằng chứng nhãn','Trung vị nhóm','Cách đọc biến động']]
+    return [card('Kết luận nhanh',pd.DataFrame(summary),'table',{'table.column_widths':[100,300,650],'column_settings':{json.dumps(['name',c],ensure_ascii=False,separators=(',',':')):{'text_wrapping':True} for c in ['Hồ sơ Việt Nam','Bằng chứng trực tiếp']}}),
         card('Nguồn tăng trưởng theo quốc gia',t,'scatter',{
-            'graph.dimensions':['Tăng trưởng diện tích (%/năm)','Hồ sơ nguồn cung'],
-            'graph.metrics':['Tăng trưởng năng suất (%/năm)'],'scatter.bubble':'Thị phần toàn cầu (%)','graph.tooltip_columns':tooltip},
-            'Diện tích và năng suất là các trục mô tả; kích thước bong bóng thể hiện thị phần sản lượng trong mặt hàng.'),
+            'graph.dimensions':['Tăng trưởng diện tích (%/năm)','Nhóm hiển thị'],
+            'graph.metrics':['Tăng trưởng năng suất (%/năm)'],'scatter.bubble':'Tỷ trọng trong sản lượng toàn cầu (%)','graph.tooltip_columns':tooltip},
+            'Diện tích và năng suất là các trục mô tả; kích thước bong bóng thể hiện tỷ trọng trong sản lượng toàn cầu của mặt hàng.'),
         card('Quy mô và biến động nguồn cung',t,'scatter',{
-            'graph.dimensions':['Thị phần toàn cầu (%)','Hồ sơ nguồn cung'],
+            'graph.dimensions':['Tỷ trọng trong sản lượng toàn cầu (%)','Nhóm hiển thị'],
             'graph.metrics':[VOLATILITY],'scatter.bubble':'Sản lượng năm cuối (tấn)','graph.tooltip_columns':tooltip},
             'Độ biến động là độ lệch chuẩn tăng trưởng log hằng năm, không phải xác suất hoặc tỷ lệ thiệt hại.'),
         card('Trung vị hồ sơ các quốc gia thuộc nhóm trong mặt hàng đang xem',growth,'bar',{
             'graph.dimensions':['Hồ sơ nguồn cung','Chỉ tiêu'],'graph.metrics':['Tăng trưởng (%/năm)'],'stackable.stack_type':None},
             'Trung vị của tập quốc gia sau lọc mặt hàng; không phải centroid KMeans toàn cục.'),
-        card('Vị thế Việt Nam và quốc gia cùng hồ sơ',pd.concat(peer_rows,ignore_index=True)[['Mặt hàng','Vai trò','Quốc gia','Hồ sơ nguồn cung','Thị phần toàn cầu (%)','Tăng trưởng sản lượng (%/năm)','Sản lượng năm cuối (tấn)']],'table'),
+        card('Vị thế Việt Nam và quốc gia cùng hồ sơ',pd.concat(peer_rows,ignore_index=True)[['Mặt hàng','Vai trò','Quốc gia','Tỷ trọng trong sản lượng toàn cầu (%)','Thay đổi tỷ trọng sản lượng (điểm phần trăm)','Tăng trưởng sản lượng (%/năm)']].rename(columns={'Tỷ trọng trong sản lượng toàn cầu (%)':'Tỷ trọng sản lượng (%)','Thay đổi tỷ trọng sản lượng (điểm phần trăm)':'Đổi tỷ trọng (điểm phần trăm)','Tăng trưởng sản lượng (%/năm)':'CAGR sản lượng (%/năm)'}),'table',{'table.column_widths':[90,230,150,180,220,180]}),
         card('Cách đọc và giới hạn',pd.DataFrame([{'Mặt hàng':label,'Cách đọc':limits} for label in COMMODITIES.values()]),'table')]
 
 
@@ -122,7 +124,7 @@ def median_context(evidence):
 
 def evidence_text(evidence):
     branch={'CORE_LOW_GROWTH':'Nhóm lớn nhất, chiếm ít nhất 60% hồ sơ; trung vị tăng trưởng sản lượng trong ±1% và biến động không cao nhất',
-            'EXPANDING_GAINING_SHARE':'Trung vị tăng trưởng sản lượng và diện tích ít nhất 1%; trung vị thay đổi thị phần dương',
+            'EXPANDING_GAINING_SHARE':'Trung vị tăng trưởng sản lượng và diện tích ít nhất 1%; trung vị thay đổi tỷ trọng sản lượng dương',
             'CONTRACTING_VOLATILE':'Trung vị tăng trưởng sản lượng và diện tích âm; biến động trung vị cao hơn toàn population',
             'DISTINCT_PROFILE':'Không khớp ba mô tả ưu tiên; giữ mô tả khác biệt'}[evidence['rule_branch']]
     return branch+'. '+median_context(evidence)+' Mô tả lịch sử; nhãn không phải kiểm định membership.'
@@ -159,7 +161,7 @@ def card_matches(actual,expected):
 
 def provision(api,specs,database_id,mode):
     dashboards=api.call('GET','dashboard')
-    matches=[d for d in dashboards if d.get('name')==TITLE and d.get('description')==OWNER]
+    matches=[d for d in dashboards if d.get('name') in [TITLE,LEGACY_TITLE] and d.get('description')==OWNER]
     if len(matches)>1: raise RuntimeError('Duplicate owned dashboards; manual review required')
     if not matches:
         if mode=='verify': raise RuntimeError('Owned dashboard missing')
@@ -167,6 +169,9 @@ def provision(api,specs,database_id,mode):
         dashboard=api.call('POST','dashboard',{'name':TITLE,'description':OWNER,'parameters':[]})
     else: dashboard=api.call('GET',f"dashboard/{matches[0]['id']}")
     dashboard_id=dashboard['id']
+    if dashboard.get('name')!=TITLE:
+        if mode=='verify': raise RuntimeError('Dashboard title differs')
+        api.call('PUT',f'dashboard/{dashboard_id}',{'name':TITLE})
     existing=api.call('GET',f'dashboard/{dashboard_id}').get('dashcards',[])
     by_name={d['card']['name']:d for d in existing if d.get('card_id') and d.get('card')}
     if any(d.get('card_id') and d.get('card') and d['card'].get('description','').split('\n')[0]!=OWNER for d in existing):
@@ -199,7 +204,7 @@ def provision(api,specs,database_id,mode):
             if not card_matches(actual,body): api.call('PUT',f"card/{old['card_id']}",body)
             card_id=old['card_id']
         else: card_id=api.call('POST','card',body)['id']
-        row,col,sx,sy=([(0,0,24,6),(6,0,24,6)] if len(specs)==2 else [(0,0,24,6),(6,0,12,7),(6,12,12,7),(13,0,24,5),(18,0,24,6),(24,0,24,6)])[i]
+        row,col,sx,sy=([(0,0,24,6),(6,0,24,6)] if len(specs)==2 else [(0,0,24,5),(5,0,12,7),(5,12,12,7),(12,0,24,5),(17,0,24,6),(23,0,24,5)])[i]
         layout.append(dict(id=old['id'] if old else -(i+1),card_id=card_id,row=row,col=col,size_x=sx,size_y=sy,
             parameter_mappings=[{'parameter_id':'commodity','card_id':card_id,'target':['variable',['template-tag','commodity']]}],visualization_settings={'card.description':spec.get('description','')}))
     if mode=='verify':

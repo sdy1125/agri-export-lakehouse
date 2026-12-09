@@ -84,10 +84,10 @@ class FinalValidationTests(unittest.TestCase):
         p.loc[p.cluster_id.eq(1),FEATURES[0:2]]=.02;p.loc[p.cluster_id.eq(1),FEATURES[6]]=.01
         p.loc[p.cluster_id.eq(2),FEATURES[:2]]=-.02;p.loc[p.cluster_id.eq(2),FEATURES[3:5]]=.8
         c=interpret(p,p[MODEL_FEATURES])
-        self.assertEqual(c.cluster_display_label.tolist(),['Khối nguồn cung phổ biến, tăng trưởng thấp','Mở rộng nguồn cung và tăng thị phần','Thu hẹp nguồn cung, biến động cao'])
+        self.assertEqual(c.cluster_display_label.tolist(),['Nhóm phổ biến · trung vị tăng trưởng thấp','Nhóm có trung vị mở rộng diện tích và tăng tỷ trọng sản lượng','Nhóm có trung vị thu hẹp nguồn cung, biến động cao'])
         for e in c.interpretation_evidence.map(json.loads):self.assertTrue({'median_raw_values','iqr_raw_values','member_count','rule_branch'}<=set(e))
         p.loc[p.cluster_id.eq(0),FEATURES[0]]=.015
-        self.assertNotIn('Khối nguồn cung phổ biến, tăng trưởng thấp',interpret(p,p[MODEL_FEATURES]).cluster_display_label.tolist())
+        self.assertNotIn('Nhóm phổ biến · trung vị tăng trưởng thấp',interpret(p,p[MODEL_FEATURES]).cluster_display_label.tolist())
 
     def test_source_violation_fails_entire_run_without_fit(self):
         from ml.models.global_supply_archetypes.train import run,verify_run
@@ -127,7 +127,7 @@ class FinalValidationTests(unittest.TestCase):
         for k in [2,4]:self.assertEqual(m.set_index('k').loc[k,'viability_status'],'NOT_VIABLE')
         self.assertEqual(m.set_index('k').loc[3,'viability_status'],'VIABLE')
         p['cluster_id']=labels[3];summary=interpret(p,z)
-        expected={15:'Mở rộng nguồn cung và tăng thị phần',18:'Thu hẹp nguồn cung, biến động cao',116:'Khối nguồn cung phổ biến, tăng trưởng thấp'}
+        expected={15:'Nhóm có trung vị mở rộng diện tích và tăng tỷ trọng sản lượng',18:'Nhóm có trung vị thu hẹp nguồn cung, biến động cao',116:'Nhóm phổ biến · trung vị tăng trưởng thấp'}
         self.assertEqual(dict(zip(summary.member_count,summary.cluster_display_label)),expected)
         self.assertIsNone(select_k(finalize_candidates(m,{3:dict(source_pass=True,bootstrap_pass=True,jackknife_pass=False)})))
 
@@ -158,5 +158,5 @@ class FinalValidationTests(unittest.TestCase):
                 with patch.dict(os.environ,{'GLOBAL_SUPPLY_ARCHETYPES_RUN_DIR':str(result)}),contextlib.redirect_stdout(io.StringIO()),patch.object(plt,'show',side_effect=lambda:plt.close('all')):
                     for cell in nb['cells']:
                         if cell['cell_type']=='code':exec(compile(''.join(cell['source']),'notebook_fixture','exec'),namespace);executed+=1
-                self.assertEqual(executed,11);self.assertEqual(namespace['success'],success)
+                self.assertEqual(executed,13);self.assertEqual(namespace['success'],success)
                 self.assertEqual((result/'completion.json').read_bytes(),before)

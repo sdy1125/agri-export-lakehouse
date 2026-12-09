@@ -282,6 +282,15 @@ class ProvisioningTests(unittest.TestCase):
         second=provision(api,specs,1,'apply')
         self.assertEqual(first,second); self.assertEqual(before,(api.dashboard,api.cards))
         self.assertEqual(len(api.mutations),mutations)
+        from scripts.metabase_global_supply_archetypes import LEGACY_TITLE, TITLE
+        api.dashboard['name']=LEGACY_TITLE
+        migrated=provision(api,specs,1,'apply')
+        self.assertEqual(migrated['dashboard_id'],first['dashboard_id'])
+        self.assertEqual(migrated['card_ids'],first['card_ids'])
+        self.assertEqual(api.dashboard['name'],TITLE)
+        provision(api,specs,1,'verify')
+        mutations=len(api.mutations);provision(api,specs,1,'apply')
+        self.assertEqual(len(api.mutations),mutations)
         failure=cards({'run_status':'DATA_INSUFFICIENT_OR_UNSTABLE','selected_k':None},pd.DataFrame(),pd.DataFrame())
         provision(api,failure,1,'apply');provision(api,failure,1,'verify')
         restored=provision(api,specs,1,'apply')

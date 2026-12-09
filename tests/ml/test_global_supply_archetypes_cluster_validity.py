@@ -118,7 +118,7 @@ class ClusterValidityTests(unittest.TestCase):
         self.assertEqual(commodity_parameter()['default'],['Cà phê'])
         for s in specs[1:3]:
             self.assertIn('Độ nhất quán các measure',s['sql'])
-            self.assertIn('Thay đổi thị phần',s['sql'])
+            self.assertIn('Thay đổi tỷ trọng sản lượng',s['sql'])
 
     def test_branch_retention_uses_only_valid_matched_runs(self):
         from ml.models.global_supply_archetypes.validity import matched_branch_rate
