@@ -273,3 +273,45 @@ ml/.venv/bin/python -m ml.run_all --batch-id <published-gold-batch> --export
 The command pins a Gold input manifest, checks the train/validation/test
 schedule and writes local backtest reports under `ml/reports/`. These reports
 are excluded from Git.
+
+## Global Supply Archetypes (KMeans)
+
+`ml/models/global_supply_archetypes/` phân nhóm hồ sơ nguồn cung lịch sử của
+cà phê, hồ tiêu và cao su từ Gold Production đã công bố. Kết quả dùng để phân
+tích cấu trúc sản xuất và vị thế tương đối của Việt Nam trong cửa sổ mười năm;
+không phải dự báo hoặc bằng chứng nhân quả.
+
+Dùng môi trường Python có các dependency trong `ml/requirements.txt`. Tại root:
+
+```bash
+ml/.venv/bin/python -m ml.models.global_supply_archetypes.input --batch-id <published-gold-batch>
+```
+
+Exporter trả về `ml/data/global_supply_archetypes/<batch>/production.csv`.
+Tạo sidecar lineage từ cùng manifest trước khi train:
+
+```python
+import json
+from pathlib import Path
+from ml.models.global_supply_archetypes.source_lineage import capture
+
+input_dir = Path("ml/data/global_supply_archetypes/<batch>")
+manifest = json.loads((input_dir / "manifest.json").read_text())
+sidecar = capture(manifest, "ml/data/global_supply_archetypes/source_lineage")
+print(sidecar)
+```
+
+Sau đó chạy:
+
+```bash
+ml/.venv/bin/python -m ml.models.global_supply_archetypes.train \
+  --input-dir ml/data/global_supply_archetypes/<batch> \
+  --source-lineage <sidecar-path>
+```
+
+Run và input là artifact cục bộ được Git ignore; không ghi ngược Gold.
+Notebook `global_supply_archetypes_analysis.ipynb` đọc run chỉ định bằng biến
+`GLOBAL_SUPPLY_ARCHETYPES_RUN_DIR`, xác thực hash và không tự fit lại mô hình.
+Output nhúng trong notebook là bằng chứng lịch sử của môi trường tạo notebook;
+clone mới phải export/train và execute lại với run của mình. Bản tích hợp này
+không kèm provisioning Metabase; code hash chỉ bao gồm module ML và SQL input.

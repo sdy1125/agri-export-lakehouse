@@ -1,0 +1,101 @@
+{
+  "version": "global-supply-archetypes-v4-final-membership-validation",
+  "source_map": {
+    "COFFEE": "faostat_production_coffee",
+    "PEPPER": "faostat_production_pepper",
+    "RUBBER": "faostat_production_rubber"
+  },
+  "window_years": 10,
+  "annual_intervals": 9,
+  "minimum_profiles": 30,
+  "minimum_per_commodity": 10,
+  "vietnam_m49": "704",
+  "minimum_features": 4,
+  "standardization": [
+    "within_commodity_sample_zscore",
+    "StandardScaler"
+  ],
+  "k_candidates": [
+    2,
+    3,
+    4
+  ],
+  "kmeans": {
+    "init": "k-means++",
+    "n_init": 50,
+    "max_iter": 500,
+    "random_state": 42
+  },
+  "bootstrap": {
+    "resamples": 200,
+    "fraction": 0.8,
+    "replace": false,
+    "seed": 42
+  },
+  "viability": {
+    "silhouette": 0.25,
+    "ari_median": 0.6,
+    "ari_p25": 0.45,
+    "minimum_cluster_size": "max(8, ceil(0.05*n_profiles))",
+    "maximum_cluster_share": 0.8,
+    "outlier_absolute_z": 3.0,
+    "outlier_absolute_z_role": "source audit only; never a viability gate"
+  },
+  "silhouette_tie_tolerance": 0.01,
+  "selection": "data/source contract + base + bootstrap membership + jackknife membership only; silhouette max, within .01 smaller k, global ARI descending, minimum cluster median Jaccard descending, DB ascending, k ascending; semantics excluded",
+  "model_features": [
+    "area_harvested_cagr_10y",
+    "yield_cagr_10y",
+    "production_growth_volatility_10y",
+    "yield_growth_volatility_10y",
+    "global_production_share_end",
+    "global_production_share_change_pp_10y"
+  ],
+  "descriptive_only_features": [
+    "production_cagr_10y"
+  ],
+  "sensitivity": "legacy seven features QA only; never influences selection",
+  "label_rules": [
+    "CORE_LOW_GROWTH",
+    "EXPANDING_GAINING_SHARE",
+    "CONTRACTING_VOLATILE",
+    "DISTINCT_PROFILE"
+  ],
+  "cluster_bootstrap": {
+    "objective": "Hungarian maximum membership Jaccard on sampled intersection",
+    "tie_break": "lexicographic reference ID asc, sampled cluster ID asc among objective-optimal assignments",
+    "resamples": 200,
+    "minimum_valid_runs": 190,
+    "median_jaccard": 0.6,
+    "p25_jaccard": 0.45,
+    "coordinates": "reference six-feature coordinates; no semantic rejection",
+    "unmatched_runs": "record explicit reason; retain all 200 rows per reference cluster; Jaccard=0 if absent/unmatched; quantiles over all 200 attempts"
+  },
+  "jackknife": {
+    "runs": "all eligible profiles; omit exactly one once",
+    "objective": "Hungarian maximum membership Jaccard on common profiles",
+    "scaler": "refit within-commodity z and StandardScaler on each leave-one-out population",
+    "existence_rate": 0.95,
+    "median_jaccard": 0.6,
+    "minimum_cluster_members": 8,
+    "maximum_below_minimum_rate": 0.05,
+    "maximum_viability_failure_rate": 0.1,
+    "base_metrics": "recompute fixed-k inertia/silhouette/DB/CH, global bootstrap ARI 200x80% seed42, size/share for every leave-one-out; never recursive jackknife",
+    "semantics": "label/sign/rank changes report uncertainty only; never rejection"
+  },
+  "source_validity": {
+    "official_yield": "Gold source measure, never replace with implied yield",
+    "coherent": "at least 9/10 annual relative differences <=0.05",
+    "measure_coherence_limitation": "complete valid positive source rows and lineage; arithmetic mismatch without proven source contract violation; retain unchanged",
+    "source_contract_violation": "proven invalid grain/entity/value/unit or missing/contradictory required lineage in intended eligible population; fail whole run, no drop/refit",
+    "existing_exclusion_scope": "existing row DQ filters and incomplete-profile exclusions unchanged; audit eligible profiles and input contract errors"
+  },
+  "semantic_description": {
+    "statistic": "median raw seven features; IQR Q75-Q25; average volatility is per-profile average before median",
+    "core": "largest cluster AND share>=0.60 AND production median between -0.01 and +0.01 inclusive AND median average volatility below cluster maximum",
+    "expanding": "production median>=0.01 AND area median>=0.01 AND share change median>0",
+    "contracting": "production median<0 AND area median<0 AND median average volatility above population median",
+    "fallback": "Hồ sơ nguồn cung khác biệt",
+    "role": "description only, never a membership gate"
+  }
+}

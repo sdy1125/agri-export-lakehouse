@@ -9,3 +9,6 @@ models/*/outputs/*
 **/.ipynb_checkpoints/
 **/__pycache__/
 .venv/
+
+/data/global_supply_archetypes/
+/models/global_supply_archetypes/outputs/
