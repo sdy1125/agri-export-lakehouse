@@ -3,8 +3,9 @@
 import argparse
 import json
 
-from pyspark.sql import SparkSession, functions as F
+from pyspark.sql import functions as F
 
+from lakehouse_runtime import spark_session
 from silver.dq_contract import evidence
 from silver.foundation import create_tables
 from silver.policy import current_policy_version
@@ -75,10 +76,7 @@ def main():
     group.add_argument("--rollback-to")
     args = parser.parse_args()
     target = validate_batch_id(args.batch_id or args.rollback_to)
-    spark = (SparkSession.builder.appName("silver-activate")
-             .config("spark.sql.session.timeZone", "UTC").getOrCreate())
-    spark.sparkContext.setLogLevel("ERROR")
-    try:
+    with spark_session("silver-activate") as spark:
         create_tables(spark)
         if args.rollback_to:
             batch = _validate_legacy_rollback(spark, target)
@@ -109,8 +107,6 @@ def main():
         print(json.dumps({"batch_id": target, "status": status,
                           "pointer_generation": pointer["generation"] + 1}),
               flush=True)
-    finally:
-        spark.stop()
 
 
 if __name__ == "__main__":

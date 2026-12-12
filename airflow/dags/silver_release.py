@@ -1,15 +1,11 @@
 """Complete Silver build and publication over one pinned Bronze release."""
 
 import hashlib
-import json
-import os
-import time
-import urllib.error
-import urllib.request
 from datetime import datetime, timedelta, timezone
 
 from airflow.sdk import dag, task, get_current_context
 from airflow.sdk.exceptions import AirflowFailException
+from lakehouse_runner import monitor_job, runner_request
 
 
 STAGES = ("foundation", "backfill", "repair_metadata", "reconcile_weather_units", "refs", "policy",
@@ -17,20 +13,9 @@ STAGES = ("foundation", "backfill", "repair_metadata", "reconcile_weather_units"
 
 
 def _request(path, payload=None):
-    token = os.environ.get("SILVER_RUNNER_TOKEN")
-    if not token or len(token) < 32:
-        raise AirflowFailException("Silver runner token is not configured")
-    data = json.dumps(payload).encode() if payload is not None else None
-    request = urllib.request.Request(
-        os.environ.get("SILVER_RUNNER_URL", "http://spark-iceberg:8090") + path,
-        data=data, headers={"Authorization": "Bearer " + token,
-                            "Content-Type": "application/json"})
-    try:
-        with urllib.request.urlopen(request, timeout=30) as response:
-            return json.load(response)
-    except urllib.error.HTTPError as exc:
-        raise AirflowFailException(f"Silver runner returned HTTP {exc.code}") from exc
-
+    return runner_request(path, payload, label="Silver",
+                          error_type=AirflowFailException,
+                          token_error="Silver runner token is not configured")
 
 @dag(dag_id="silver_release", schedule=None,
      start_date=datetime(2026, 1, 1, tzinfo=timezone.utc), catchup=False,
@@ -54,17 +39,7 @@ def silver_release():
                    "dq_run_id": "silver-dq-" + identity}
         if stage == "backfill" and conf.get("dataset_id") is not None:
             request["dataset_id"] = conf["dataset_id"]
-        job_id = _request("/jobs", request)["job_id"]
-        deadline = time.monotonic() + 7500
-        while time.monotonic() < deadline:
-            result = _request("/jobs/" + job_id)
-            if result["status"] == "SUCCESS":
-                return result
-            if result["status"] == "FAILED":
-                raise AirflowFailException(
-                    f"Silver {stage} failed; inspect {result.get('log_path')}")
-            time.sleep(15)
-        raise AirflowFailException(f"Silver {stage} exceeded monitor deadline")
+        return monitor_job(_request, request, "Silver", AirflowFailException)
 
     previous = None
     for stage in STAGES:

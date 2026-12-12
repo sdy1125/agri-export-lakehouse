@@ -2,15 +2,12 @@
 
 import json
 
-from pyspark.sql import SparkSession
+from lakehouse_runtime import spark_session
 
 
 def main():
-    spark = (SparkSession.builder.appName("silver-reconcile-weather-units")
-             .config("spark.sql.session.timeZone", "UTC").getOrCreate())
-    spark.sparkContext.setLogLevel("ERROR")
-    counts = {}
-    try:
+    with spark_session("silver-reconcile-weather-units") as spark:
+        counts = {}
         for layer in ("silver_stage", "silver_core"):
             table = f"lakehouse.{layer}.weather_daily"
             mismatch = (
@@ -29,8 +26,6 @@ def main():
                 raise ValueError(f"Solar reconciliation incomplete in {table}: {after}")
             counts[layer] = int(before)
         print(json.dumps(counts, sort_keys=True), flush=True)
-    finally:
-        spark.stop()
 
 
 if __name__ == "__main__":

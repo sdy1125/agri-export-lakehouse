@@ -21,6 +21,7 @@ CANDIDATE_META = {
     "dq_result": META["dq_result"],
 }
 CODE_FILES = (
+    "../lakehouse_runtime.py", "../silver/storage.py",
     "build_dimensions.py", "build_facts.py", "candidate.py", "contracts.py",
     "publication.py", "quality.py", "scope.py", "source.py", "temporal.py",
     "geography.py", "config/nso_district_crosswalk.json",

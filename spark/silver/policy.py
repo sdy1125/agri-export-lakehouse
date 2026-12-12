@@ -10,6 +10,7 @@ from .foundation import _upsert
 
 POLICY_FAMILY = "source-local-v7"
 SOURCE_CODE_FILES = (
+    "lakehouse_runtime.py", "silver/storage.py",
     "silver/canonical.py", "silver/common.py", "silver/domains.py",
     "silver/foundation.py", "silver/identity.py", "silver/pipeline.py",
     "silver/policy.py", "silver/readers.py",

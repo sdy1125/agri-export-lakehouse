@@ -12,6 +12,14 @@ from .features import FEATURES
 CONFIG=dict(init='k-means++',n_init=50,max_iter=500,random_state=42)
 
 
+def subsamples(population_size, runs=200):
+    """Fixed 80% sampling used by both global ARI and cluster audits."""
+    rng = np.random.default_rng(42)
+    for _ in range(runs):
+        yield rng.choice(population_size, size=int(np.floor(.8 * population_size)),
+                         replace=False)
+
+
 def select_k(metrics):
     viable=metrics[metrics.viability_status.eq('VIABLE')]
     if viable.empty: return None
@@ -26,9 +34,8 @@ def evaluate_fixed_k(x,z,k):
         model=KMeans(n_clusters=k,**CONFIG).fit(x);reference=model.labels_
         if len(np.unique(reference))!=k:
             return reference,dict(inertia=float(model.inertia_),base_viable=False,reason='COLLAPSED_CLUSTERS',bootstrap_valid_runs=0)
-        rng=np.random.default_rng(42);aris=[]
-        for _ in range(200):
-            sample=rng.choice(len(x),size=int(np.floor(.8*len(x))),replace=False)
+        aris=[]
+        for sample in subsamples(len(x)):
             if len(sample)<k:continue
             candidate=KMeans(n_clusters=k,**CONFIG).fit_predict(x[sample])
             if len(np.unique(candidate))==k:aris.append(adjusted_rand_score(reference[sample],candidate))

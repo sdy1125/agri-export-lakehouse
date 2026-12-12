@@ -6,9 +6,9 @@ import pandas as pd
 from scipy.optimize import linear_sum_assignment
 from sklearn.cluster import KMeans
 from threadpoolctl import threadpool_limits
-from .features import FEATURES,MEASURES,MODEL_FEATURES,standardize
+from .features import FEATURES,MEASURES,standardize
 from .input import SOURCE_MAP
-from .clustering import CONFIG,interpret,evaluate_fixed_k
+from .clustering import CONFIG,interpret,evaluate_fixed_k,subsamples
 
 
 def audit_source_profile(annual,source_evidence=None,require_lineage=False,contract_evidence=None):
@@ -144,10 +144,9 @@ def add_semantics(rows,reference,descriptions):
 
 
 def bootstrap_audit(profiles,x,z,reference,k,bootstrap_runs=200):
-    rng=np.random.default_rng(42);ref=semantic_evidence(profiles,z,reference);rows=[]
+    ref=semantic_evidence(profiles,z,reference);rows=[]
     with threadpool_limits(limits=1):
-        for run_id in range(bootstrap_runs):
-            sample=rng.choice(len(x),size=int(np.floor(.8*len(x))),replace=False)
+        for run_id,sample in enumerate(subsamples(len(x),bootstrap_runs)):
             labels=KMeans(n_clusters=k,**CONFIG).fit_predict(x[sample])
             matched=match_clusters(reference[sample],labels,reference_ids=sorted(ref))
             add_semantics(matched,ref,semantic_evidence(profiles.iloc[sample],z.iloc[sample],labels))

@@ -4,8 +4,9 @@ import argparse
 import json
 from datetime import datetime
 
-from pyspark.sql import SparkSession, functions as F
+from pyspark.sql import functions as F
 
+from lakehouse_runtime import spark_session
 from silver.domains import DOMAIN
 from silver.dq_contract import ACCEPTED_WARNING_RULES, evidence
 from silver.foundation import _upsert, create_tables
@@ -22,10 +23,7 @@ def main():
     parser.add_argument("--dq-run-id", required=True)
     args = parser.parse_args()
     validate_batch_id(args.batch_id)
-    spark = (SparkSession.builder.appName("silver-publish-review")
-             .config("spark.sql.session.timeZone", "UTC").getOrCreate())
-    spark.sparkContext.setLogLevel("ERROR")
-    try:
+    with spark_session("silver-publish-review") as spark:
         create_tables(spark)
         policy_version = current_policy_version(spark)
         dq_rows = spark.table("lakehouse.silver_meta.dq_result").filter(
@@ -76,8 +74,6 @@ def main():
                           "status": status, "warnings": warnings,
                           "manifest_sha256": manifest["manifest_sha256"],
                           "snapshots": snapshots}), flush=True)
-    finally:
-        spark.stop()
 
 
 if __name__ == "__main__":

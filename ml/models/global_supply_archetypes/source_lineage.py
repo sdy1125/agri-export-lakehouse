@@ -1,5 +1,4 @@
 """Read-only, snapshot-pinned Gold row lineage sidecar; never alters model input."""
-import json
 import re
 from pathlib import Path
 from .input import query, POINTER_SQL, json_bytes, sha

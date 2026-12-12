@@ -2,7 +2,7 @@
 
 import argparse
 import json
-from pyspark.sql import SparkSession
+from lakehouse_runtime import spark_session
 from silver.registry import select_datasets
 from silver.foundation import create_tables, seed_foundation
 from silver.pipeline import run_dataset
@@ -14,10 +14,7 @@ def main():
     parser.add_argument("--run-id", required=True)
     parser.add_argument("--result-file")
     args = parser.parse_args()
-    spark = (SparkSession.builder.appName("silver-backfill")
-             .config("spark.sql.session.timeZone", "UTC").getOrCreate())
-    spark.sparkContext.setLogLevel("ERROR")
-    try:
+    with spark_session("silver-backfill") as spark:
         create_tables(spark)
         seed_foundation(spark)
         failed = False
@@ -38,8 +35,6 @@ def main():
             from pathlib import Path
             Path(args.result_file).write_text(json.dumps(results, indent=2))
         return 1 if failed else 0
-    finally:
-        spark.stop()
 
 
 if __name__ == "__main__":

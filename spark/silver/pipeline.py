@@ -11,7 +11,7 @@ from .common import RowError
 from .registry import SOURCES
 from .domains import DOMAIN, schema, target, transform
 from .identity import digest, observation_set_id
-from .storage import WAREHOUSE_SILVER, ensure_namespace, ensure_table_location
+from .storage import WAREHOUSE_SILVER, ensure_namespace, ensure_table_location, merge_rows
 
 
 def _create_core(spark):
@@ -46,17 +46,7 @@ def _map_partition(rows, spec, metadata, run_id, now, columns):
 
 
 def _upsert_records(spark, table, rows, keys):
-    if not rows:
-        return
-    table_schema = spark.table(table).schema
-    cols = [f.name for f in table_schema]
-    frame = spark.createDataFrame(
-        [tuple(row.get(name) for name in cols) for row in rows], table_schema
-    )
-    frame.createOrReplaceTempView("_silver_control")
-    on = " AND ".join(f"t.{key} <=> s.{key}" for key in keys)
-    spark.sql(f"MERGE INTO {table} t USING _silver_control s ON {on} "
-              "WHEN MATCHED THEN UPDATE SET * WHEN NOT MATCHED THEN INSERT *")
+    merge_rows(spark, table, rows, keys, view="_silver_control", update="always")
 
 
 def run_dataset(spark, dataset, run_id):

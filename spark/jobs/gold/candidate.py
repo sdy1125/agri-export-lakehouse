@@ -3,8 +3,7 @@
 import argparse
 import json
 
-from pyspark.sql import SparkSession
-
+from lakehouse_runtime import spark_session
 from gold.build_dimensions import build as build_dimensions
 from gold.build_facts import build as build_facts
 from gold.candidate import (
@@ -20,10 +19,7 @@ def main():
     parser.add_argument("--stage", required=True, choices=(
         "inspect", "foundation", "dimensions", "facts", "validate"))
     args = parser.parse_args()
-    spark = (SparkSession.builder.appName("gold-candidate-" + args.stage)
-             .config("spark.sql.session.timeZone", "UTC").getOrCreate())
-    spark.sparkContext.setLogLevel("ERROR")
-    try:
+    with spark_session("gold-candidate-" + args.stage) as spark:
         if args.stage == "inspect":
             context = create_manifest(spark, args.manifest_id)
             result = {"status": "PINNED", "manifest_id": args.manifest_id,
@@ -55,8 +51,6 @@ def main():
                           "row_counts": counts, "snapshots": snapshots}
         print(json.dumps(result, default=str, sort_keys=True), flush=True)
         return 1 if result.get("status") == "BLOCKED" else 0
-    finally:
-        spark.stop()
 
 
 if __name__ == "__main__":

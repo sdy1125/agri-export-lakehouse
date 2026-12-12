@@ -1,19 +1,14 @@
 """Create and seed metadata/reference namespaces from immutable Bronze metadata."""
 
 import json
-from pyspark.sql import SparkSession
+from lakehouse_runtime import spark_session
 from silver.foundation import create_tables, seed_foundation
 
 
 def main():
-    spark = (SparkSession.builder.appName("silver-foundation")
-             .config("spark.sql.session.timeZone", "UTC").getOrCreate())
-    spark.sparkContext.setLogLevel("WARN")
-    try:
+    with spark_session("silver-foundation", log_level="WARN") as spark:
         create_tables(spark)
         print(json.dumps(seed_foundation(spark)), flush=True)
-    finally:
-        spark.stop()
 
 
 if __name__ == "__main__":

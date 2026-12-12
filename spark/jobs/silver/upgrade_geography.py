@@ -2,14 +2,12 @@
 
 import json
 
-from pyspark.sql import SparkSession
+from lakehouse_runtime import spark_session
 
 
 def main():
-    spark = SparkSession.builder.appName("silver-upgrade-geography").getOrCreate()
-    spark.sparkContext.setLogLevel("ERROR")
-    results = {}
-    try:
+    with spark_session("silver-upgrade-geography", utc=False) as spark:
+        results = {}
         for namespace in ("silver_stage", "silver_core"):
             table = f"lakehouse.{namespace}.provincial_agri_observation"
             spark.sql(f"""
@@ -43,8 +41,6 @@ def main():
         if results["silver_stage"] != results["silver_core"]:
             raise ValueError("Stage/core geography upgrade differs")
         print(json.dumps(results), flush=True)
-    finally:
-        spark.stop()
 
 
 if __name__ == "__main__":

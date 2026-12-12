@@ -3,9 +3,10 @@
 import json
 from datetime import datetime, timezone
 
-from pyspark.sql import SparkSession, functions as F
+from pyspark.sql import functions as F
 
 from silver import readers
+from lakehouse_runtime import spark_session
 from silver.domains import schema, target, transform
 from silver.registry import SOURCES
 
@@ -26,10 +27,8 @@ SAMPLES = (
 
 
 def main():
-    spark = SparkSession.builder.appName("silver-bronze-parser-smoke").getOrCreate()
-    spark.sparkContext.setLogLevel("ERROR")
-    results = []
-    try:
+    with spark_session("silver-bronze-parser-smoke", utc=False) as spark:
+        results = []
         for dataset in SAMPLES:
             spec = dict(SOURCES[dataset])
             metadata = readers.resolve(dataset)
@@ -60,8 +59,6 @@ def main():
                 results.append({"dataset_id": dataset, "domain": table,
                                 "parsed": frame.count()})
         print(json.dumps({"status": "PASS", "samples": results}), flush=True)
-    finally:
-        spark.stop()
 
 
 if __name__ == "__main__":

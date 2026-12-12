@@ -6,7 +6,7 @@ from .common import GEO, RULES
 from .readers import resolve
 from .registry import SOURCES
 from .identity import observation_set_id
-from .storage import WAREHOUSE_SILVER, ensure_namespace, ensure_table_location
+from .storage import WAREHOUSE_SILVER, ensure_namespace, ensure_table_location, merge_rows
 
 
 TABLES = {
@@ -62,35 +62,11 @@ def create_tables(spark):
 
 
 def _upsert(spark, table, rows, keys):
-    if not rows:
-        return
-    columns = [field.name for field in spark.table(table).schema]
-    data = spark.createDataFrame(
-        [tuple(row.get(name) for name in columns) for row in rows],
-        spark.table(table).schema,
-    )
-    data.createOrReplaceTempView("_silver_seed")
-    condition = " AND ".join(f"t.{key} <=> s.{key}" for key in keys)
-    changed = " OR ".join(f"NOT (t.{name} <=> s.{name})"
-                          for name in columns if name not in keys)
-    matched = f"WHEN MATCHED AND ({changed}) THEN UPDATE SET * " if changed else ""
-    spark.sql(
-        f"MERGE INTO {table} t USING _silver_seed s ON {condition} "
-        f"{matched}WHEN NOT MATCHED THEN INSERT *"
-    )
+    merge_rows(spark, table, rows, keys, view="_silver_seed")
 
 
 def _insert_missing(spark, table, rows, keys):
-    if not rows:
-        return
-    table_schema = spark.table(table).schema
-    columns = [field.name for field in table_schema]
-    spark.createDataFrame(
-        [tuple(row.get(name) for name in columns) for row in rows], table_schema
-    ).createOrReplaceTempView("_silver_new_sets")
-    condition = " AND ".join(f"t.{key} <=> s.{key}" for key in keys)
-    spark.sql(f"MERGE INTO {table} t USING _silver_new_sets s ON {condition} "
-              "WHEN NOT MATCHED THEN INSERT *")
+    merge_rows(spark, table, rows, keys, view="_silver_new_sets", update=None)
 
 
 def seed_foundation(spark):

@@ -36,12 +36,22 @@ def inline_sql(frame):
 
 
 VOLATILITY='Độ biến động tăng trưởng sản lượng hằng năm'
+LAYOUT_FIELDS = ('id', 'card_id', 'row', 'col', 'size_x', 'size_y',
+                 'parameter_mappings', 'visualization_settings')
 
 
 def commodity_parameter():
     return {'id':'commodity','name':'Mặt hàng','slug':'commodity','type':'category',
             'default':['Cà phê'],'required':True,'isMultiSelect':False,'values_query_type':'list',
             'values_source_type':'static-list','values_source_config':{'values':[['Cà phê'],['Hồ tiêu'],['Cao su']]}}
+
+
+def field_ref(column):
+    return json.dumps(['name', column], ensure_ascii=False, separators=(',', ':'))
+
+
+def table_settings(columns):
+    return {'column_settings': {field_ref(c): {'text_wrapping': True} for c in columns}}
 
 
 def cards(metrics,profiles,context):
@@ -56,7 +66,7 @@ def cards(metrics,profiles,context):
         if not reason:reason='Dữ liệu hoặc các kiểm tra mô hình chưa đáp ứng protocol.'
         def failure_card(name,column,value):
             frame=pd.DataFrame([{'Mặt hàng':label,column:value} for label in COMMODITIES.values()])
-            return dict(name=name,sql=inline_sql(frame),display='table',visualization_settings={'column_settings':{json.dumps(['name',column],ensure_ascii=False,separators=(',',':')):{'text_wrapping':True}}},description='Chỉ trạng thái kiểm định; giá trị mặt hàng ngoài danh sách trả không có dữ liệu.')
+            return dict(name=name,sql=inline_sql(frame),display='table',visualization_settings=table_settings([column]),description='Chỉ trạng thái kiểm định; giá trị mặt hàng ngoài danh sách trả không có dữ liệu.')
         return [failure_card('Kết luận nhanh','Trạng thái và lý do',message+' '+reason+' Không công bố nhãn nhóm, vị thế Việt Nam hoặc quốc gia cùng hồ sơ; không dùng kết quả cũ.'),
                 failure_card('Cách đọc và giới hạn','Cách đọc',f'Cửa sổ lịch sử: {window}. Kết quả hiện hành chưa được chấp nhận. Đây là hồ sơ lịch sử, không dự báo, không chứng minh nguyên nhân. Xem notebook để đọc source audit, độ ổn định nhóm và ảnh hưởng từng hồ sơ.')]
     def table(f):
@@ -97,8 +107,8 @@ def cards(metrics,profiles,context):
     growth=t.groupby(['Mặt hàng','Hồ sơ nguồn cung'],as_index=False)[['Tăng trưởng sản lượng (%/năm)','Tăng trưởng diện tích (%/năm)','Tăng trưởng năng suất (%/năm)']].median()
     growth=growth.melt(id_vars=['Mặt hàng','Hồ sơ nguồn cung'],var_name='Chỉ tiêu',value_name='Tăng trưởng (%/năm)')
     def card(name,frame,display,settings=None,description=''):
-        return dict(name=name,sql=inline_sql(frame),display=display,visualization_settings=settings or ({'column_settings':{json.dumps(['name',c],ensure_ascii=False,separators=(',',':')):{'text_wrapping':True} for c in frame.columns}} if display=='table' else {}),description=description)
-    tooltip=[json.dumps(['name',c],ensure_ascii=False,separators=(',',':')) for c in t]
+        return dict(name=name,sql=inline_sql(frame),display=display,visualization_settings=settings or (table_settings(frame.columns) if display=='table' else {}),description=description)
+    tooltip=[field_ref(c) for c in t]
     return [card('Kết luận nhanh',pd.DataFrame(summary),'table'),
         card('Nguồn tăng trưởng theo quốc gia',t,'scatter',{
             'graph.dimensions':['Tăng trưởng diện tích (%/năm)','Hồ sơ nguồn cung'],
@@ -204,14 +214,14 @@ def provision(api,specs,database_id,mode):
             parameter_mappings=[{'parameter_id':'commodity','card_id':card_id,'target':['variable',['template-tag','commodity']]}],visualization_settings={'card.description':spec.get('description','')}))
     if mode=='verify':
         if len(existing)!=len(specs) or dashboard.get('parameters')!=[parameter]: raise RuntimeError('Invalid layout/filter')
-        fields=['card_id','row','col','size_x','size_y','parameter_mappings','visualization_settings']
+        fields=LAYOUT_FIELDS[1:]
         expected={c['id']:c for c in layout}
         for actual in existing:
             wanted=expected.get(actual['id'])
             if wanted is None or any(actual.get(k)!=wanted[k] for k in fields): raise RuntimeError('Layout/text differs')
     else:
         def normalize(items):
-            return [{k:v for k,v in d.items() if k in ['id','card_id','row','col','size_x','size_y','parameter_mappings','visualization_settings']} for d in items]
+            return [{k:v for k,v in d.items() if k in LAYOUT_FIELDS} for d in items]
         if dashboard.get('parameters')!=[parameter] or sorted(normalize(existing),key=lambda c:c['id'])!=sorted(normalize(layout),key=lambda c:c['id']):
             api.call('PUT',f'dashboard/{dashboard_id}',{'parameters':[parameter],'dashcards':layout})
     return {'dashboard_id':dashboard_id,'card_ids':[c['card_id'] for c in layout if c['card_id']], 'mode':mode}

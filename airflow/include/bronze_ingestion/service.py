@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any
 
 from .manifest import SourceSpec
+from .objects import object_checksum
 
 LOGGER = logging.getLogger(__name__)
 _CHUNK_SIZE = 1024 * 1024
@@ -284,15 +285,8 @@ class IngestionService:
                 uri.scheme != "s3" or uri.netloc != self.bucket or
                 not uri.path.lstrip("/") or uri.query or uri.fragment):
             raise IngestionError("Invalid prior Bronze version metadata")
-        response = self.client.get_object(self.bucket, uri.path.lstrip("/"))
-        checksum = hashlib.sha256()
-        try:
-            while chunk := response.read(_CHUNK_SIZE):
-                checksum.update(chunk)
-        finally:
-            response.close()
-            response.release_conn()
-        if checksum.hexdigest() != profile.checksum_sha256:
+        _, checksum = object_checksum(self.client, self.bucket, uri.path.lstrip("/"))
+        if checksum != profile.checksum_sha256:
             raise IngestionError("Prior Bronze object checksum mismatch")
 
     def _copy_object(self, source_key: str, destination_key: str) -> None:

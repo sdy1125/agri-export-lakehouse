@@ -2,7 +2,7 @@
 
 import json
 import argparse
-from pyspark.sql import SparkSession
+from lakehouse_runtime import spark_session
 from silver.domains import DOMAIN
 from silver.canonical import decide_domain
 
@@ -12,14 +12,9 @@ def main():
     parser.add_argument("--domain", action="append")
     parser.add_argument("--policy-version")
     args = parser.parse_args()
-    spark = (SparkSession.builder.appName("silver-canonical")
-             .config("spark.sql.session.timeZone", "UTC").getOrCreate())
-    spark.sparkContext.setLogLevel("ERROR")
-    try:
+    with spark_session("silver-canonical") as spark:
         for domain in (args.domain or DOMAIN):
             print(json.dumps(decide_domain(spark, domain, args.policy_version)), flush=True)
-    finally:
-        spark.stop()
 
 
 if __name__ == "__main__":

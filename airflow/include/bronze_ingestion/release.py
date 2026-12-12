@@ -6,6 +6,8 @@ import json
 import re
 from urllib.parse import urlparse
 
+from .objects import object_checksum
+
 
 def _read_json(client, bucket, key):
     try:
@@ -53,17 +55,8 @@ def create_release(client, bucket, dataset_ids, release_id):
                 uri.scheme != "s3" or uri.netloc != bucket or
                 not uri.path.lstrip("/") or uri.query or uri.fragment):
             raise ValueError(f"Invalid Bronze source metadata: {dataset}")
-        response = client.get_object(bucket, uri.path.lstrip("/"))
-        digest = hashlib.sha256()
-        size = 0
-        try:
-            while chunk := response.read(1024 * 1024):
-                digest.update(chunk)
-                size += len(chunk)
-        finally:
-            response.close()
-            response.release_conn()
-        if digest.hexdigest() != checksum or size != metadata.get("file_size_bytes"):
+        size, digest = object_checksum(client, bucket, uri.path.lstrip("/"))
+        if digest != checksum or size != metadata.get("file_size_bytes"):
             raise ValueError(f"Bronze object integrity failure: {dataset}")
         sources[dataset] = metadata
     manifest = {"release_id": release_id, "source_count": len(ids),

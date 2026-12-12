@@ -2,19 +2,16 @@
 
 import json
 from openpyxl import load_workbook
-from pyspark.sql import SparkSession
 
+from lakehouse_runtime import spark_session
 from silver.readers import download, resolve
 from silver.registry import SOURCES
 from silver.identity import observation_set_id
 
 
 def main():
-    spark = (SparkSession.builder.appName("silver-repair-metadata")
-             .config("spark.sql.session.timeZone", "UTC").getOrCreate())
-    spark.sparkContext.setLogLevel("ERROR")
-    repaired = {}
-    try:
+    with spark_session("silver-repair-metadata") as spark:
+        repaired = {}
         for dataset, spec in SOURCES.items():
             if spec["format"] != "xlsx":
                 continue
@@ -35,8 +32,6 @@ def main():
                       f"AND (source_record_count IS NULL OR source_record_count<>{count})")
             repaired[dataset] = count
         print(json.dumps(repaired), flush=True)
-    finally:
-        spark.stop()
 
 
 if __name__ == "__main__":

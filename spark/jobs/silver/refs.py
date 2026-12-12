@@ -5,8 +5,8 @@ from datetime import date
 from decimal import Decimal
 
 import pycountry
-from pyspark.sql import SparkSession
 
+from lakehouse_runtime import spark_session
 from silver.foundation import _upsert, create_tables
 from silver.domains import DOMAIN
 
@@ -51,10 +51,7 @@ def unique_geographies(rows):
 
 
 def main():
-    spark = (SparkSession.builder.appName("silver-reference-seed")
-             .config("spark.sql.session.timeZone", "UTC").getOrCreate())
-    spark.sparkContext.setLogLevel("ERROR")
-    try:
+    with spark_session("silver-reference-seed") as spark:
         create_tables(spark)
         countries = [dict(m49_code=c.numeric, iso2_code=c.alpha_2, iso3_code=c.alpha_3,
                           country_name=c.name, country_type="COUNTRY", is_aggregate=False,
@@ -155,8 +152,6 @@ def main():
                           "pending_district_aliases": len(pending),
                           "source_district_members": len(district_members),
                           "source_province_members": len(province_members)}), flush=True)
-    finally:
-        spark.stop()
 
 
 if __name__ == "__main__":

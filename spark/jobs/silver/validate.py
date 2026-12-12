@@ -4,8 +4,9 @@ import argparse
 import json
 from datetime import datetime
 
-from pyspark.sql import SparkSession, functions as F
+from pyspark.sql import functions as F
 
+from lakehouse_runtime import spark_session
 from silver.domains import DOMAIN
 from silver.foundation import _upsert
 from silver.identity import digest
@@ -18,22 +19,19 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--run-id", default="silver-acceptance")
     args = parser.parse_args()
-    spark = (SparkSession.builder.appName("silver-acceptance")
-             .config("spark.sql.session.timeZone", "UTC").getOrCreate())
-    spark.sparkContext.setLogLevel("ERROR")
-    checks = []
+    with spark_session("silver-acceptance") as spark:
+        checks = []
 
-    def record(object_name, rule, checked, failed, severity="BLOCK", threshold=0):
-        checks.append(dict(
-            dq_result_id=digest(args.run_id, object_name, rule), run_id=args.run_id,
-            object_name=object_name, rule_code=rule, severity=severity,
-            checked_count=int(checked), failed_count=int(failed), threshold=float(threshold),
-            status="FAIL" if severity == "BLOCK" and failed > threshold else
-                   "WARN" if failed else "PASS",
-            checked_at=datetime.utcnow(), policy_version=policy_version,
-        ))
+        def record(object_name, rule, checked, failed, severity="BLOCK", threshold=0):
+            checks.append(dict(
+                dq_result_id=digest(args.run_id, object_name, rule), run_id=args.run_id,
+                object_name=object_name, rule_code=rule, severity=severity,
+                checked_count=int(checked), failed_count=int(failed), threshold=float(threshold),
+                status="FAIL" if severity == "BLOCK" and failed > threshold else
+                       "WARN" if failed else "PASS",
+                checked_at=datetime.utcnow(), policy_version=policy_version,
+            ))
 
-    try:
         policy_version = current_policy_version(spark)
         sets = spark.table("lakehouse.silver_meta.observation_set")
         registry = spark.table("lakehouse.silver_meta.dataset_registry")
@@ -173,8 +171,6 @@ def main():
                           sum(x["status"] == "FAIL" for x in checks)},
                          default=str), flush=True)
         return 1 if any(x["status"] == "FAIL" for x in checks) else 0
-    finally:
-        spark.stop()
 
 
 if __name__ == "__main__":

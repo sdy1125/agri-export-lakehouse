@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 from sklearn.preprocessing import StandardScaler
 
-from .input import SOURCE_MAP, GRAIN, validate_contract
+from .input import SOURCE_MAP, validate_contract
 
 MEASURES=['production_tonnes','area_harvested_ha','yield_kg_ha']
 FEATURES=['production_cagr_10y','area_harvested_cagr_10y','yield_cagr_10y',

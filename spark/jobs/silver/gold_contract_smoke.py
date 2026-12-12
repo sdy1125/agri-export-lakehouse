@@ -2,21 +2,20 @@
 
 import json
 
-from pyspark.sql import SparkSession, functions as F
+from pyspark.sql import functions as F
 
+from lakehouse_runtime import spark_session
 from silver.domains import DOMAIN
 from silver.policy import current_policy_version
 
 
 def main():
-    spark = SparkSession.builder.appName("silver-gold-contract-smoke").getOrCreate()
-    spark.sparkContext.setLogLevel("ERROR")
-    checks = []
+    with spark_session("silver-gold-contract-smoke", utc=False) as spark:
+        checks = []
 
-    def check(name, failed):
-        checks.append({"check": name, "failed": int(failed)})
+        def check(name, failed):
+            checks.append({"check": name, "failed": int(failed)})
 
-    try:
         frames = {name: spark.table(f"lakehouse.silver_core.{name}") for name in DOMAIN}
         policy_version = current_policy_version(spark)
         decisions = spark.table("lakehouse.silver_meta.canonical_decision")\
@@ -91,8 +90,6 @@ def main():
         print(json.dumps({"status": "PASS" if failures == 0 else "FAIL",
                           "policy_version": policy_version, "checks": checks}), flush=True)
         return 1 if failures else 0
-    finally:
-        spark.stop()
 
 
 if __name__ == "__main__":
