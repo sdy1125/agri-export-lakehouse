@@ -1,4 +1,4 @@
-# Lakehouse dữ liệu nông sản xuất khẩu Việt Nam
+# Lakehouse dữ liệu cây công nghiệp xuất khẩu Việt Nam
 
 Hệ thống tổ chức dữ liệu cà phê, hồ tiêu và cao su qua Bronze → Silver → Gold; truy vấn bằng Trino và phân tích trên Metabase. Mô-đun KMeans khai thác Gold để phân nhóm hồ sơ nguồn cung quốc gia theo cửa sổ mười năm.
 
