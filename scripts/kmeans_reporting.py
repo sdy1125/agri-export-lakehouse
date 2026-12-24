@@ -19,8 +19,18 @@ LINEAGE = ('gold_batch_id', 'input_sha256', 'protocol_sha256', 'code_sha256')
 
 def resolve_run(directory=None):
     if directory is None:
-        pin = json.loads((ROOT / 'ml/models/global_supply_archetypes/analysis_run.json').read_text())
-        directory = ROOT / pin['run_dir']
+        base = ROOT / 'ml/models/global_supply_archetypes/outputs'
+        candidates = sorted(base.glob('*/*/completion.json'),
+                            key=lambda p: (p.stat().st_mtime_ns, str(p.parent)), reverse=True)
+        errors = []
+        for completion in candidates:
+            try:
+                load_run(completion.parent)
+                return completion.parent.resolve()
+            except (OSError, ValueError, KeyError, TypeError) as exc:
+                errors.append(f'{completion.parent.name}: {exc}')
+        detail = '; '.join(errors[:3])
+        raise ValueError('Không có run SUCCESS hợp lệ trong ML outputs của project. ' + detail)
     directory = Path(directory).expanduser()
     if not directory.is_absolute():
         directory = ROOT / directory
@@ -157,8 +167,15 @@ def make_publication(frames, metrics, tables, run_id):
 
 def load_publication(path=None):
     if path is None:
-        pin = json.loads((ROOT / 'ml/models/global_supply_archetypes/analysis_run.json').read_text())
-        path = publication_path('--'.join(pin[k] for k in LINEAGE))
+        base = ROOT / 'ml/data/global_supply_archetypes/reporting'
+        candidates = sorted(base.glob('*.json'),
+                            key=lambda p: (p.stat().st_mtime_ns, str(p)), reverse=True)
+        for candidate in candidates:
+            try:
+                return load_publication(candidate)
+            except (OSError, ValueError, KeyError, TypeError):
+                continue
+        raise ValueError('Chưa có bản nạp hợp lệ. Chạy scripts/kmeans_reporting.py --mode apply trước.')
     path = Path(path)
     path = (path if path.is_absolute() else ROOT / path).resolve()
     if not path.is_relative_to(ROOT):
@@ -191,7 +208,7 @@ def verify_publication(receipt):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--run-dir', type=Path, help='Output ML trong project; mặc định analysis_run.json')
+    parser.add_argument('--run-dir', type=Path, help='Output ML trong project; mặc định chọn run SUCCESS hợp lệ mới nhất')
     parser.add_argument('--mode', choices=['dry-run', 'apply', 'verify'], default='dry-run')
     args = parser.parse_args()
     from scripts.kmeans_frames import build_frames

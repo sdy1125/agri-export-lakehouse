@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Update only dashboard 5 and its existing F03/F07/F08 cards through Metabase API.
-Usage: MB_API_KEY=... python3 metabase_duy_dashboard_final.py --apply
+"""Create/update the F03/F07/F08 dashboard through Metabase API.
+Usage: MB_API_KEY=... python3 scripts/metabase_duy_dashboard.py --apply
 Default: validate queries without writes. Original state is backed up before apply.
 """
 import argparse
@@ -11,8 +11,8 @@ from pathlib import Path
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError
 
-BASE = os.environ.get('MB_BASE_URL', 'http://127.0.0.1:3001').rstrip('/')
-DASHBOARD_ID = 5
+BASE = (os.getenv('METABASE_URL') or os.getenv('MB_BASE_URL') or 'http://localhost:3000').rstrip('/')
+TITLE = 'Giá nông sản, tồn kho và bối cảnh kinh tế vĩ mô'
 CARD_IDS = {40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60}
 S = 'iceberg.gold_semantic.'
 SERIES = {
@@ -40,7 +40,7 @@ JOIN {S}dim_macro_indicator i ON f.macro_indicator_key=i.macro_indicator_key'''
 
 class API:
     def __init__(self):
-        self.key = os.environ.get('MB_API_KEY')
+        self.key = os.getenv('METABASE_API_KEY') or os.getenv('MB_API_KEY')
         if not self.key:
             raise ValueError('MB_API_KEY is required; never embed credentials in this file')
 
@@ -347,29 +347,74 @@ def analytical_extensions(api,db,current,stock_year,forecast,latest):
     return extra,notes
 
 
+def listing(value):
+    return value.get('data', []) if isinstance(value, dict) else value
+
+
+def unique(items, label):
+    if len(items) > 1:
+        raise ValueError('Có nhiều ' + label + '; hãy chỉ định ID bằng tham số.')
+    return items[0] if items else None
+
+
 def main():
-    p=argparse.ArgumentParser(description=__doc__)
+    global BASE
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--url', default=BASE, help='URL Metabase trên máy đích.')
+    p.add_argument('--dashboard-id', type=int, help='Chỉ định dashboard nếu đã đổi tên.')
+    p.add_argument('--database-id', type=int, help='Chọn kết nối Trino khi có nhiều kết nối.')
     group=p.add_mutually_exclusive_group();group.add_argument('--apply',action='store_true');group.add_argument('--verify',action='store_true')
-    args=p.parse_args();api=API();d=api.call('GET',f'dashboard/{DASHBOARD_ID}')
-    actual={c['card_id'] for c in d['dashcards'] if c.get('card_id')}
-    if not CARD_IDS<=actual:raise ValueError('Dashboard base card set differs; refuse mutation')
+    args=p.parse_args();BASE=args.url.rstrip('/');api=API()
+    if args.dashboard_id:
+        d=api.call('GET',f'dashboard/{args.dashboard_id}')
+    else:
+        match=unique([x for x in listing(api.call('GET','dashboard'))
+                      if x.get('name','').casefold()==TITLE.casefold()], 'dashboard cùng tên')
+        d=api.call('GET',f"dashboard/{match['id']}") if match else None
+    if args.verify and d is None:
+        raise ValueError('Dashboard chưa tồn tại; chạy --apply trước.')
+    actual={c['card_id'] for c in d['dashcards'] if c.get('card_id')} if d else set()
     prior={i:api.call('GET',f'card/{i}') for i in actual}
     dbs={c['dataset_query']['database'] for c in prior.values()}
-    if len(dbs)!=1:raise ValueError('Mixed database ownership')
-    db=dbs.pop();cards,notes=catalog(api,db)
-    existing_names={c['name']:i for i,c in prior.items()}
-    collection_id=next(iter(prior.values()))['collection_id']
-    items=api.call('GET',f'collection/{collection_id}/items?limit=1000')
-    items=items.get('data',[]) if isinstance(items,dict) else items
-    for c in cards:
-        if c['id']<0:
-            matches=[i for i in items if i.get('model')=='card' and i.get('name') in (c['name'],c.get('legacy_name'))]
-            if len(matches)>1:raise ValueError('Duplicate analytical questions; refuse mutation')
-            if matches:
-                c['id']=matches[0]['id']
-                if c['id'] not in prior:prior[c['id']]=api.call('GET',f"card/{c['id']}")
+    if len(dbs)>1:raise ValueError('Dashboard đang sử dụng nhiều database.')
+    databases=listing(api.call('GET','database'))
+    if args.database_id:
+        target=unique([x for x in databases if x['id']==args.database_id], 'database')
+    elif dbs:
+        target=next((x for x in databases if x['id'] in dbs),None)
+    else:
+        target=unique([x for x in databases if x.get('engine') in ('trino','starburst')], 'kết nối Trino')
+    if not target or target.get('engine') not in ('trino','starburst'):
+        raise ValueError('Cần kết nối Trino đã cấu hình; dùng --database-id ID.')
+    db=target['id']
+    if dbs and dbs!={db}:raise ValueError('Database chỉ định khác database của dashboard.')
+    cards,notes=catalog(api,db)
+    tabs=sorted(d.get('tabs',[]),key=lambda t:t.get('position',0)) if d else []
+    if d and len(tabs)!=3:raise ValueError('Dashboard phải có đúng ba tab.')
+    if not tabs:
+        tabs=[{'id':-10-i,'name':name} for i,name in enumerate(['Giá nông sản','Tồn kho cà phê','Kinh tế vĩ mô'])]
+    tabmap=dict(zip((4,5,6),(t['id'] for t in tabs)))
+    old_slots={(c.get('dashboard_tab_id'),c['row'],c['col']):c['card_id']
+               for c in d['dashcards'] if c.get('card_id')} if d else {}
+    collection_id=d.get('collection_id') if d else None
+    items=listing(api.call('GET',f"collection/{collection_id if collection_id is not None else 'root'}/items?limit=1000"))
+    for index,c in enumerate(cards):
+        c['tab']=tabmap[c['tab']]
+        matches=[x for x in prior.values() if x['name'] in (c['name'],c.get('legacy_name'))]
+        old=unique(matches,'câu hỏi cùng tên')
+        # Existing base questions retain IDs even when year-based titles change.
+        if old is None and c['id']>0:
+            slot=old_slots.get((c['tab'],c['box'][0],c['box'][1]))
+            old=prior.get(slot)
+        if old is None:
+            match=unique([x for x in items if x.get('model')=='card' and
+                          x.get('name') in (c['name'],c.get('legacy_name'))], 'câu hỏi trong bộ sưu tập')
+            if match:old=api.call('GET',f"card/{match['id']}")
+        c['id']=old['id'] if old else -1000-index
+        if old:prior[old['id']]=old
+    notes=[(tabmap[tab],row,h,text) for tab,row,h,text in notes]
     known={c['id'] for c in cards if c['id']>0}
-    if actual-known:raise ValueError('Unexpected dashboard cards; refuse mutation')
+    if actual-known:raise ValueError('Có câu hỏi ngoài phạm vi; dừng để giữ nguyên nội dung khác.')
     for c in cards:
         result=api.dataset(db,c['sql'])
         names={x['name'] for x in result['cols']}
@@ -386,15 +431,18 @@ def main():
             sql=query.get('native',{}).get('query') or query['stages'][0]['native']
             assert sql==c['sql'],c['id']
         assert len([x for x in d['dashcards'] if not x.get('card_id')])==len(notes)
-        print('VERIFIED',BASE+'/dashboard/5');return
+        print('VERIFIED',BASE+f"/dashboard/{d['id']}");return
     if not args.apply:print('DRY_RUN_PASS');return
     stamp=datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')
     backup=Path(__file__).resolve().parent/f'metabase_duy_backup_{stamp}.json'
     backup.write_text(json.dumps({'dashboard':d,'cards':prior},ensure_ascii=False));backup.chmod(0o600)
+    if d is None:
+        d=api.call('POST','dashboard',{'name':TITLE,'collection_id':collection_id})
+        d=api.call('GET',f"dashboard/{d['id']}")
     layout=[];old={c['card_id']:c for c in d['dashcards'] if c.get('card_id')}
     for c in cards:
         body={'name':c['name'],'description':c['description'],'display':c['display'],
-              'collection_id':prior.get(c['id'],next(iter(prior.values()))).get('collection_id'),
+              'collection_id':collection_id,
               'dataset_query':{'database':db,'type':'native','native':{'query':c['sql'],'template-tags':{}}},
               'visualization_settings':c['settings']}
         if c['id']<0:
@@ -409,9 +457,9 @@ def main():
         layout.append({'id':old_notes.get((tab,row),-100-index),'card_id':None,'dashboard_tab_id':tab,
           'row':row,'col':0,'size_x':24,'size_y':h,'parameter_mappings':[],
           'visualization_settings':{'virtual_card':{'display':'text'},'text':text}})
-    api.call('PUT',f'dashboard/{DASHBOARD_ID}',{'name':'Giá nông sản, tồn kho và bối cảnh kinh tế vĩ mô',
+    api.call('PUT',f"dashboard/{d['id']}",{'name':'Giá nông sản, tồn kho và bối cảnh kinh tế vĩ mô',
        'description':'Ba tab phân tích giá, tồn kho và bối cảnh vĩ mô từ Gold đã công bố; mỗi chỉ tiêu có kỳ và đơn vị riêng.',
-       'parameters':[],'tabs':[{'id':t['id'],'name':t['name']} for t in d['tabs']], 'dashcards':layout})
-    print('APPLIED',BASE+'/dashboard/5','backup',backup)
+       'parameters':[],'tabs':[{'id':t['id'],'name':t['name']} for t in tabs], 'dashcards':layout})
+    print('APPLIED',BASE+f"/dashboard/{d['id']}",'backup',backup)
 
 if __name__=='__main__':main()

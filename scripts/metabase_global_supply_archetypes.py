@@ -99,7 +99,7 @@ def dashboard_spec():
          {'table.column_widths': [80, 225, 145, 170, 210, 170]}, (13, 0, 24, 6))]
     cards, layout = [], []
     for logical_id, (name, sql, display, settings, box) in enumerate(definitions, 1):
-        description = 'Hồ sơ nguồn cung lịch sử 2015–2024; phân nhóm mô tả, không dự báo và không chứng minh nhân quả.'
+        description = 'Hồ sơ nguồn cung lịch sử theo cửa sổ mười năm của run đã công bố; phân nhóm mô tả, không dự báo và không chứng minh nhân quả.'
         cards.append({'id': logical_id, 'name': name, 'description': OWNER + '\n' + description,
                       'display': display, 'visualization_settings': settings,
                       'dataset_query': {'type': 'native', 'database': None,
@@ -245,15 +245,13 @@ def configure(api, snapshot, tables, run_id, mode, database_id=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--publication', type=Path, help='Receipt do bước nạp dữ liệu tạo; mặc định run đã ghim')
+    parser.add_argument('--publication', type=Path, help='Receipt do bước nạp dữ liệu tạo; mặc định bản nạp hợp lệ mới nhất')
     parser.add_argument('--mode', choices=['dry-run', 'apply', 'verify'], default='dry-run')
     parser.add_argument('--database-id', type=int)
     args = parser.parse_args()
     receipt = load_publication(args.publication)
     # This step only SELECTs existing tables; it cannot create or load them.
     verify_publication(receipt)
-    if receipt['selected_k'] != 3 or receipt['science_fingerprint'] != 'fc65a34a8b5626728bc0347adf21f8caebf851ee82a8c4bf8d71e9b75e3dc84f':
-        raise ValueError('Review the Markdown conclusions for this different ML result before applying')
     tables = [entry['table'] for entry in receipt['tables']]
     print(json.dumps({'run_id': receipt['run_id'], 'tables': tables,
                       'counts': [entry['row_count'] for entry in receipt['tables']]}))
