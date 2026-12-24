@@ -7,4 +7,3 @@
 | [Bằng chứng KMeans](evidence/kmeans/manifest.json) | Hash và bảng kết quả được sao chép từ artifact đã xác minh |
 | [Cấu hình dashboard](../dashboards/exports/manifest.json) | Metadata và SQL lấy từ Metabase ngày 24/12/2026 |
 
-Số liệu trong mỗi báo cáo gắn với batch hoặc lần kiểm chứng được chỉ rõ. Tài liệu phát hành trước đây nằm trong `../docs/archive/20261224/`; log refactor gốc được giữ tại `refactor/verification/`.
