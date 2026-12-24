@@ -46,4 +46,4 @@ docker compose logs --tail 50 trino
 
 Lưu batch ID, manifest, snapshot, policy và thông tin mã xử lý của lần chạy. Dùng một bộ snapshot nhất quán khi đối soát. Bản sao lưu gồm dữ liệu MinIO và metadata catalog tương ứng; PostgreSQL và Metabase có trạng thái vận hành riêng cần lưu cùng cấu hình triển khai.
 
-Hướng dẫn theo tầng: [Silver](silver/RUNBOOK.md), [Gold](gold/RUNBOOK.md), [dashboard](../dashboards/README.md), [ML](../ml/README.md).
+Hướng dẫn theo tầng: [Silver](silver/RUNBOOK.md), [Gold](gold/RUNBOOK.md), [script dashboard](../scripts/metabase_global_supply_archetypes.py), [ML](../ml/README.md).
