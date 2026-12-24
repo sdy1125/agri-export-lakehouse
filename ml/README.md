@@ -56,3 +56,11 @@ Thử k=2,3,4 với `k-means++`, `n_init=50`, `max_iter=500`, `random_state=42`.
 ## Kết quả và cách sử dụng
 
 [Kết quả thực nghiệm](../reports/ML_RESULTS.md) ghi run, population, chỉ số lựa chọn và hồ sơ Việt Nam. Notebook cung cấp đồ thị kỹ thuật; [dashboard](../dashboards/README.md) cung cấp biểu đồ phục vụ phân tích. Diễn giải theo cửa sổ lịch sử và phân biệt đặc điểm trung vị nhóm với từng quốc gia.
+
+## Đưa output lên dashboard
+
+Sau train, truyền đường dẫn output cho `scripts/kmeans_reporting.py --run-dir <run> --mode apply`. Sau khi nạp xong, chạy `scripts/metabase_global_supply_archetypes.py --mode apply` để dựng dashboard từ các bảng đã có. Xem [hướng dẫn reporting](../dashboards/README.md#luồng-kmeans-đọc-output-ml-và-nạp-iceberg). Bước nạp xác minh `completion.json` và ghi kết quả vào Iceberg; bước dashboard chỉ truy vấn SELECT và cấu hình Metabase.
+
+Notebook mặc định đọc run từ `models/global_supply_archetypes/analysis_run.json`, đường dẫn tương đối với gốc project. Mở notebook từ project; `GLOBAL_SUPPLY_ARCHETYPES_RUN_DIR` chỉ dùng khi muốn chỉ định một run khác trong thư mục outputs. Hình PNG được lưu dưới `outputs/<batch>/figures/<run>/PHAN_TICH_TONG_HOP/`.
+
+Biểu đồ KMeans được định nghĩa trực tiếp trong hàm `dashboard_spec()` của `scripts/metabase_global_supply_archetypes.py`: hai scatter, biểu đồ trung vị và bảng Việt Nam/nước tham chiếu. SQL, màu, bộ lọc và bố cục nằm trong script; không cần file export dashboard.

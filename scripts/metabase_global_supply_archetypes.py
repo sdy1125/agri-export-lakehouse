@@ -1,253 +1,266 @@
-"""Idempotent isolated Metabase dashboard; immutable run artifacts as SQL VALUES.
-
-No warehouse writes, no shared collection updates. --inventory is read-only.
-Use METABASE_URL and METABASE_API_KEY (or METABASE_SESSION) from the caller.
-"""
+"""Configure the Metabase dashboard from already published Iceberg reporting tables."""
 import argparse
+import copy
 import json
 import os
+import re
 import sys
 from pathlib import Path
 from urllib.request import Request, urlopen
 
-import pandas as pd
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from scripts.kmeans_reporting import load_publication, verify_publication, literal
 
-ROOT=Path(__file__).resolve().parents[1]
-if str(ROOT) not in sys.path: sys.path.insert(0,str(ROOT))
-from ml.models.global_supply_archetypes.train import verify_run
-
-TITLE='Hồ sơ cạnh tranh nguồn cung toàn cầu'
-OWNER='tlcn:global_supply_archetypes:v1'
-COMMODITIES={'COFFEE':'Cà phê','PEPPER':'Hồ tiêu','RUBBER':'Cao su'}
-
-
-
-def literal(value):
-    if value is None or pd.isna(value): return 'NULL'
-    if isinstance(value,(int,float)): return str(float(value))
-    return "'"+str(value).replace("'","''")+"'"
-
-
-def inline_sql(frame):
-    if frame.empty: raise ValueError('No dashboard rows')
-    columns=', '.join('"'+c.replace('"','""')+'"' for c in frame.columns)
-    rows=',\n'.join('('+','.join(literal(v) for v in r)+')' for r in frame.itertuples(index=False,name=None))
-    return f'SELECT * FROM (VALUES {rows}) AS supply ({columns}) WHERE "Mặt hàng" = {{{{commodity}}}}'
-
-
-VOLATILITY='Độ biến động tăng trưởng sản lượng hằng năm'
-LAYOUT_FIELDS = ('id', 'card_id', 'row', 'col', 'size_x', 'size_y',
-                 'parameter_mappings', 'visualization_settings')
+OWNER = 'tlcn:global_supply_archetypes:v1'
+COMMODITIES = ['Cà phê', 'Hồ tiêu', 'Cao su']
 
 
 def commodity_parameter():
-    return {'id':'commodity','name':'Mặt hàng','slug':'commodity','type':'category',
-            'default':['Cà phê'],'required':True,'isMultiSelect':False,'values_query_type':'list',
-            'values_source_type':'static-list','values_source_config':{'values':[['Cà phê'],['Hồ tiêu'],['Cao su']]}}
+    return {'id': 'commodity', 'name': 'Mặt hàng', 'slug': 'commodity',
+            'type': 'category', 'default': ['Cà phê'], 'required': True,
+            'isMultiSelect': False, 'values_query_type': 'list',
+            'values_source_type': 'static-list',
+            'values_source_config': {'values': [[name] for name in COMMODITIES]}}
 
 
-def field_ref(column):
-    return json.dumps(['name', column], ensure_ascii=False, separators=(',', ':'))
+def group_label(column):
+    """Presentation names match the reference charts; model labels stay unchanged."""
+    return (f'CASE "{column}" '
+            "WHEN 'Khối phổ biến' THEN 'Nhóm phổ biến' "
+            "WHEN 'Mở rộng, tăng thị phần' THEN 'Trung vị mở rộng' "
+            "WHEN 'Thu hẹp, biến động cao' THEN 'Trung vị thu hẹp' "
+            f'ELSE "{column}" END')
 
 
-def table_settings(columns):
-    return {'column_settings': {field_ref(c): {'text_wrapping': True} for c in columns}}
+def group_order(column):
+    return (f'CASE "{column}" '
+            "WHEN 'Khối phổ biến' THEN 0 WHEN 'Nhóm phổ biến' THEN 0 "
+            "WHEN 'Mở rộng, tăng thị phần' THEN 1 WHEN 'Trung vị mở rộng' THEN 1 "
+            "WHEN 'Thu hẹp, biến động cao' THEN 2 WHEN 'Trung vị thu hẹp' THEN 2 "
+            'ELSE 3 END')
 
 
-def cards(metrics,profiles,context):
-    window=metrics.get('historical_window','mười năm của run đã xác thực')
-    limits=f'Cửa sổ lịch sử: {window}. Chỉ phân nhóm hồ sơ tương đồng; không dự báo và không chứng minh nguyên nhân. Nhóm có thể mất cân đối; không phải taxonomy toàn cầu. Nhãn mô tả trung vị trên mẫu hiện tại, có thể đổi khi thay đổi thành viên. Giới hạn nhất quán measure được ghi trong tooltip của hồ sơ tương ứng. Xem notebook để kiểm tra chất lượng và nguồn tái lập.'
-    if metrics.get('run_status')!='SUCCESS' or metrics.get('selected_k') not in [2,3,4]:
-        reasons=metrics.get('model_selection',[])
-        source_failure=metrics.get('run_status')=='DATA_QUALITY_FAILED' or any(r.get('source_pass') is False for r in reasons)
-        model_failure=any(r.get('bootstrap_pass') is False or r.get('jackknife_pass') is False for r in reasons)
-        message='Chưa đủ bằng chứng để phân cụm ổn định.'
-        reason=('Có vi phạm hợp đồng hoặc lineage nguồn đã được xác minh. ' if source_failure else '')+('Kiểm tra độ ổn định membership của từng nhóm chưa đạt. ' if model_failure else '')
-        if not reason:reason='Dữ liệu hoặc các kiểm tra mô hình chưa đáp ứng protocol.'
-        def failure_card(name,column,value):
-            frame=pd.DataFrame([{'Mặt hàng':label,column:value} for label in COMMODITIES.values()])
-            return dict(name=name,sql=inline_sql(frame),display='table',visualization_settings=table_settings([column]),description='Chỉ trạng thái kiểm định; giá trị mặt hàng ngoài danh sách trả không có dữ liệu.')
-        return [failure_card('Kết luận nhanh','Trạng thái và lý do',message+' '+reason+' Không công bố nhãn nhóm, vị thế Việt Nam hoặc quốc gia cùng hồ sơ; không dùng kết quả cũ.'),
-                failure_card('Cách đọc và giới hạn','Cách đọc',f'Cửa sổ lịch sử: {window}. Kết quả hiện hành chưa được chấp nhận. Đây là hồ sơ lịch sử, không dự báo, không chứng minh nguyên nhân. Xem notebook để đọc source audit, độ ổn định nhóm và ảnh hưởng từng hồ sơ.')]
-    def table(f):
-        out=pd.DataFrame({'Mặt hàng':f.commodity_code.map(COMMODITIES),'Quốc gia':f.country_name})
-        out['Hồ sơ nguồn cung']=f.cluster_short_label
-        out['Diễn giải hồ sơ']=f.cluster_display_label
-        out['Độ nhất quán các measure']=f['audit_status'].map({'COHERENT':'Các measure nhất quán theo kiểm tra số học','MEASURE_COHERENCE_LIMITATION':'Có giới hạn nhất quán giữa các measure; giữ yield Gold, không kết luận lỗi nguồn'}) if 'audit_status' in f else 'Không ghi nhận giới hạn coherence'
-        out['Trung vị nhóm']=f.interpretation_evidence.map(lambda value: median_context(json.loads(value)))
-        out['Biến động tăng trưởng năng suất']=f.yield_growth_volatility_10y
-        out['Thay đổi thị phần (điểm phần trăm)']=f.global_production_share_change_pp_10y*100
-        out['Bằng chứng nhãn']=f.interpretation_evidence.map(lambda s: evidence_text(json.loads(s)))
-        for field,label in [('production_cagr_10y','Tăng trưởng sản lượng (%/năm)'),('area_harvested_cagr_10y','Tăng trưởng diện tích (%/năm)'),('yield_cagr_10y','Tăng trưởng năng suất (%/năm)'),('global_production_share_end','Thị phần toàn cầu (%)')]: out[label]=f[field]*100
-        out[VOLATILITY]=f.production_growth_volatility_10y
-        out['Cách đọc biến động']='Độ lệch chuẩn của 9 tăng trưởng log hằng năm (ddof=1); đơn vị log growth.'
-        out['Sản lượng năm cuối (tấn)']=f.production_tonnes_end
-        return out
-    if profiles.groupby('cluster_id').size().max()/len(profiles)>=.60:
-        limits+=' Cấu trúc gồm khối nguồn cung phổ biến và các nhóm nổi bật, không phải các nhóm ngang hàng.'
-    t=table(profiles);summary=[];peer_rows=[]
-    for c,g in profiles.groupby('commodity_code',sort=True):
-        v=g[g.country_m49_code.eq('704')].iloc[0]
-        summary.append({'Mặt hàng':COMMODITIES[c],'Quốc gia đủ hồ sơ':len(g),'Hồ sơ Việt Nam':v.cluster_display_label,'Bằng chứng trực tiếp':f"Việt Nam: tăng trưởng diện tích {v.area_harvested_cagr_10y:.2%}/năm, năng suất {v.yield_cagr_10y:.2%}/năm; thị phần năm cuối {v.global_production_share_end:.2%}."})
-        others=g[(g.cluster_id==v.cluster_id)&~g.country_m49_code.eq('704')].copy()
-        others['distance_to_vietnam_share']=(others.global_production_share_end-v.global_production_share_end).abs()
-        others=others.sort_values(['distance_to_vietnam_share','production_cagr_10y','country_m49_code'],ascending=[True,False,True])
-        selected=others.head(5);chosen=set(selected.country_m49_code)
-        vietnam=table(g[g.country_m49_code.eq('704')]).copy();vietnam.insert(1,'Vai trò','Việt Nam');peer_rows.append(vietnam)
-        if len(selected):
-            peers=table(selected).copy();peers.insert(1,'Vai trò','Quốc gia cùng hồ sơ');peer_rows.append(peers)
-        remaining=len(others)-len(selected)
-        if remaining:
-            row={col:None for col in t.columns};row.update({'Mặt hàng':COMMODITIES[c],'Quốc gia':f'Còn {remaining} quốc gia cùng hồ sơ','Vai trò':'Thông tin bổ sung'})
-            peer_rows.append(pd.DataFrame([row]))
-        top=g.sort_values(['global_production_share_end','production_cagr_10y','country_m49_code'],ascending=[False,False,True]).head(10)
-        top=top[~top.country_m49_code.isin(chosen|{'704'})]
-        if len(top):
-            top_table=table(top).copy();top_table.insert(1,'Vai trò','Quốc gia sản xuất lớn để đối chiếu');peer_rows.append(top_table)
-    growth=t.groupby(['Mặt hàng','Hồ sơ nguồn cung'],as_index=False)[['Tăng trưởng sản lượng (%/năm)','Tăng trưởng diện tích (%/năm)','Tăng trưởng năng suất (%/năm)']].median()
-    growth=growth.melt(id_vars=['Mặt hàng','Hồ sơ nguồn cung'],var_name='Chỉ tiêu',value_name='Tăng trưởng (%/năm)')
-    def card(name,frame,display,settings=None,description=''):
-        return dict(name=name,sql=inline_sql(frame),display=display,visualization_settings=settings or (table_settings(frame.columns) if display=='table' else {}),description=description)
-    tooltip=[field_ref(c) for c in t]
-    return [card('Kết luận nhanh',pd.DataFrame(summary),'table'),
-        card('Nguồn tăng trưởng theo quốc gia',t,'scatter',{
-            'graph.dimensions':['Tăng trưởng diện tích (%/năm)','Hồ sơ nguồn cung'],
-            'graph.metrics':['Tăng trưởng năng suất (%/năm)'],'scatter.bubble':'Thị phần toàn cầu (%)','graph.tooltip_columns':tooltip},
-            'Diện tích và năng suất là các trục mô tả; kích thước bong bóng thể hiện thị phần sản lượng trong mặt hàng.'),
-        card('Quy mô và biến động nguồn cung',t,'scatter',{
-            'graph.dimensions':['Thị phần toàn cầu (%)','Hồ sơ nguồn cung'],
-            'graph.metrics':[VOLATILITY],'scatter.bubble':'Sản lượng năm cuối (tấn)','graph.tooltip_columns':tooltip},
-            'Độ biến động là độ lệch chuẩn tăng trưởng log hằng năm, không phải xác suất hoặc tỷ lệ thiệt hại.'),
-        card('Trung vị hồ sơ các quốc gia thuộc nhóm trong mặt hàng đang xem',growth,'bar',{
-            'graph.dimensions':['Hồ sơ nguồn cung','Chỉ tiêu'],'graph.metrics':['Tăng trưởng (%/năm)'],'stackable.stack_type':None},
-            'Trung vị của tập quốc gia sau lọc mặt hàng; không phải centroid KMeans toàn cục.'),
-        card('Vị thế Việt Nam và quốc gia cùng hồ sơ',pd.concat(peer_rows,ignore_index=True)[['Mặt hàng','Vai trò','Quốc gia','Hồ sơ nguồn cung','Thị phần toàn cầu (%)','Tăng trưởng sản lượng (%/năm)','Sản lượng năm cuối (tấn)']],'table'),
-        card('Cách đọc và giới hạn',pd.DataFrame([{'Mặt hàng':label,'Cách đọc':limits} for label in COMMODITIES.values()]),'table')]
-
-
-def median_context(evidence):
-    raw=evidence['median_raw_values'];iqr=evidence['iqr_raw_values']
-    return f"Toàn nhóm: n={evidence['member_count']}; trung vị/IQR CAGR sản lượng {raw['production_cagr_10y']:.2%}/{iqr['production_cagr_10y']:.2%}; diện tích {raw['area_harvested_cagr_10y']:.2%}; năng suất {raw['yield_cagr_10y']:.2%}."
-
-
-def evidence_text(evidence):
-    branch={'CORE_LOW_GROWTH':'Nhóm lớn nhất, chiếm ít nhất 60% hồ sơ; trung vị tăng trưởng sản lượng trong ±1% và biến động không cao nhất',
-            'EXPANDING_GAINING_SHARE':'Trung vị tăng trưởng sản lượng và diện tích ít nhất 1%; trung vị thay đổi thị phần dương',
-            'CONTRACTING_VOLATILE':'Trung vị tăng trưởng sản lượng và diện tích âm; biến động trung vị cao hơn toàn population',
-            'DISTINCT_PROFILE':'Không khớp ba mô tả ưu tiên; giữ mô tả khác biệt'}[evidence['rule_branch']]
-    return branch+'. '+median_context(evidence)+' Mô tả lịch sử; nhãn không phải kiểm định membership.'
-
+def dashboard_spec():
+    """Four charts defined entirely in Python; no exported JSON dependency."""
+    share = 'Tỷ trọng trong sản lượng toàn cầu (%)'
+    area = 'Tăng trưởng diện tích (%/năm)'
+    yield_growth = 'Tăng trưởng năng suất (%/năm)'
+    volatility = 'Độ biến động tăng trưởng sản lượng hằng năm'
+    profile_columns = ['Mặt hàng', 'Quốc gia', 'Hồ sơ nguồn cung', 'Nhóm hiển thị',
+                       'Nhận xét quốc gia', 'Độ nhất quán các measure',
+                       'Biến động tăng trưởng năng suất',
+                       'Thay đổi tỷ trọng sản lượng (điểm phần trăm)',
+                       'Tăng trưởng sản lượng (%/năm)', area, yield_growth, share,
+                       volatility, 'Sản lượng năm cuối (tấn)']
+    select_profiles = ', '.join(
+        group_label(c) + f' AS "{c}"' if c in ('Hồ sơ nguồn cung', 'Nhóm hiển thị')
+        else '"' + c + '"' for c in profile_columns)
+    where = ''' WHERE "Mặt hàng" = {{commodity}} AND run_id = '__RUN__' '''
+    profiles_sql = ('SELECT ' + select_profiles
+                    + ' FROM iceberg.ml_reporting.kmeans_profiles' + where
+                    + ' ORDER BY ' + group_order('Nhóm hiển thị') + ', "Quốc gia"')
+    medians_sql = ('SELECT "Mặt hàng", ' + group_label('Hồ sơ nguồn cung')
+                   + ' AS "Hồ sơ nguồn cung", "Chỉ tiêu", "Tăng trưởng (%/năm)" '
+                   + 'FROM iceberg.ml_reporting.kmeans_medians' + where
+                   + ' ORDER BY ' + group_order('Hồ sơ nguồn cung')
+                   + ', CASE "Chỉ tiêu" WHEN \'Tăng trưởng sản lượng (%/năm)\' THEN 0 '
+                   + 'WHEN \'Tăng trưởng diện tích (%/năm)\' THEN 1 ELSE 2 END')
+    peers_sql = ('''SELECT "Mặt hàng", "Vai trò", "Quốc gia", "Tỷ trọng sản lượng (%)",
+        "Đổi tỷ trọng (điểm phần trăm)", "CAGR sản lượng (%/năm)"
+        FROM iceberg.ml_reporting.kmeans_peers''' + where
+        + ''' ORDER BY CASE "Vai trò" WHEN 'Việt Nam' THEN 0
+        WHEN 'Cùng nhóm, gần nhất đa biến' THEN 1 ELSE 2 END,
+        "Tỷ trọng sản lượng (%)" DESC, "Quốc gia"''')
+    colors = ['#FDB58D', '#A6DFE0', '#8C88BA', '#5BA3E3']
+    series = {'Nhóm phổ biến': {'color': colors[0]},
+              'Trung vị mở rộng': {'color': colors[1]},
+              'Trung vị thu hẹp': {'color': colors[2]},
+              '★ Việt Nam': {'color': colors[3], 'title': 'Việt Nam'}}
+    tooltips = [json.dumps(['name', c], ensure_ascii=False, separators=(',', ':'))
+                for c in profile_columns]
+    def scatter(x, y, bubble):
+        return {'graph.dimensions': [x, 'Nhóm hiển thị'], 'graph.metrics': [y],
+                'scatter.bubble': bubble, 'graph.tooltip_columns': tooltips,
+                'graph.x_axis.scale': 'linear', 'graph.colors': colors,
+                'series_settings': copy.deepcopy(series)}
+    definitions = [
+        ('Nguồn tăng trưởng theo quốc gia', profiles_sql, 'scatter',
+         scatter(area, yield_growth, share), (0, 0, 12, 7)),
+        ('Quy mô và biến động nguồn cung', profiles_sql, 'scatter',
+         scatter(share, volatility, 'Sản lượng năm cuối (tấn)'), (0, 12, 12, 7)),
+        ('Trung vị hồ sơ các quốc gia thuộc nhóm trong mặt hàng đang xem',
+         medians_sql, 'bar', {'graph.dimensions': ['Hồ sơ nguồn cung', 'Chỉ tiêu'],
+         'graph.metrics': ['Tăng trưởng (%/năm)'], 'stackable.stack_type': None,
+         'graph.colors': ['#817DB6', '#F58B8F', '#F7D65D'],
+         'graph.show_values': False}, (7, 0, 24, 6)),
+        ('Vị thế Việt Nam và quốc gia cùng hồ sơ', peers_sql, 'table',
+         {'table.column_widths': [80, 225, 145, 170, 210, 170]}, (13, 0, 24, 6))]
+    cards, layout = [], []
+    for logical_id, (name, sql, display, settings, box) in enumerate(definitions, 1):
+        description = 'Hồ sơ nguồn cung lịch sử 2015–2024; phân nhóm mô tả, không dự báo và không chứng minh nhân quả.'
+        cards.append({'id': logical_id, 'name': name, 'description': OWNER + '\n' + description,
+                      'display': display, 'visualization_settings': settings,
+                      'dataset_query': {'type': 'native', 'database': None,
+                                        'native': {'query': sql}}})
+        row, col, width, height = box
+        layout.append({'id': -logical_id, 'card_id': logical_id, 'row': row, 'col': col,
+                       'size_x': width, 'size_y': height, 'dashboard_tab_id': None,
+                       'parameter_mappings': [{'parameter_id': 'commodity', 'card_id': logical_id,
+                           'target': ['variable', ['template-tag', 'commodity']]}],
+                       'visualization_settings': {}})
+    return {'dashboard': {'name': 'Hồ sơ nguồn cung nông sản toàn cầu',
+                          'parameters': [commodity_parameter()]},
+            'cards': cards, 'dashcards': layout}
 
 class API:
     def __init__(self):
-        self.url=os.environ.get('METABASE_URL','http://127.0.0.1:3000').rstrip('/')
-        key=os.environ.get('METABASE_API_KEY'); session=os.environ.get('METABASE_SESSION')
-        self.headers={'Content-Type':'application/json'}
-        if key: self.headers['X-API-Key']=key
-        elif session: self.headers['X-Metabase-Session']=session
-        else: raise RuntimeError('Set METABASE_API_KEY or METABASE_SESSION')
-    def call(self,method,path,data=None):
-        request=Request(self.url+'/api/'+path,data=None if data is None else json.dumps(data,ensure_ascii=False).encode(),headers=self.headers,method=method)
-        with urlopen(request,timeout=90) as response: return json.load(response)
+        self.url = os.environ.get('METABASE_URL', 'http://localhost:3000').rstrip('/')
+        key = os.environ.get('METABASE_API_KEY') or os.environ.get('MB_API_KEY')
+        session = os.environ.get('METABASE_SESSION')
+        if not key and not session:
+            raise ValueError('Set METABASE_API_KEY or METABASE_SESSION')
+        self.headers = {'Content-Type': 'application/json'}
+        self.headers.update({'X-API-Key': key} if key else {'X-Metabase-Session': session})
+
+    def call(self, method, path, body=None):
+        req = Request(self.url + '/api/' + path, method=method, headers=self.headers,
+                      data=None if body is None else json.dumps(body, ensure_ascii=False).encode())
+        with urlopen(req, timeout=120) as response:
+            return json.load(response)
 
 
-def normalized_query(query):
-    """Metabase may rewrite legacy native queries to MBQL v5 on persistence."""
-    stages=query.get('stages')
-    if stages is not None:
-        if len(stages)!=1 or stages[0].get('lib/type')!='mbql.stage/native': return query
-        stage=stages[0]
-        return {'type':'native','database':query['database'],
-                'native':{'query':stage['native'],'template-tags':{t['name']:t for t in stage.get('template-tags',[])}}}
-    return query
+def sql_of(question):
+    q = question['dataset_query']
+    return q['native']['query'] if 'native' in q else q['stages'][0]['native']
 
 
-def card_matches(actual,expected):
-    return all((normalized_query(actual.get(k,{}))==normalized_query(v) if k=='dataset_query'
-                else actual.get(k)==v) for k,v in expected.items())
+def normalized_query(question):
+    query = question['dataset_query']
+    if 'native' in query:
+        return query
+    stage = query['stages'][0]
+    return {'database': query['database'], 'type': 'native',
+            'native': {'query': stage['native'], 'template-tags': {
+                tag['name']: tag for tag in stage.get('template-tags', [])}}}
 
 
-def provision(api,specs,database_id,mode):
-    dashboards=api.call('GET','dashboard')
-    matches=[d for d in dashboards if d.get('name')==TITLE and d.get('description')==OWNER]
-    if len(matches)>1: raise RuntimeError('Duplicate owned dashboards; manual review required')
-    if not matches:
-        if mode=='verify': raise RuntimeError('Owned dashboard missing')
-        if len(specs)==2: raise RuntimeError('Failure state only updates an existing owned dashboard')
-        dashboard=api.call('POST','dashboard',{'name':TITLE,'description':OWNER,'parameters':[]})
-    else: dashboard=api.call('GET',f"dashboard/{matches[0]['id']}")
-    dashboard_id=dashboard['id']
-    existing=api.call('GET',f'dashboard/{dashboard_id}').get('dashcards',[])
-    by_name={d['card']['name']:d for d in existing if d.get('card_id') and d.get('card')}
-    if any(d.get('card_id') and d.get('card') and d['card'].get('description','').split('\n')[0]!=OWNER for d in existing):
-        raise RuntimeError('Dashboard contains an unowned card; refuse mutation')
-    parameter=commodity_parameter()
-    layout=[]
-    for i,spec in enumerate(specs):
-        if 'text' in spec:
-            text_row=(0 if i==0 else 6) if len(specs)==2 else 24
-            payload=dict(id=-(i+1),card_id=None,row=text_row,col=0,size_x=24,size_y=6,
-                         parameter_mappings=[{'parameter_id':'commodity','target':['text-tag','commodity']}],visualization_settings={'text':spec['text'],'virtual_card':{'display':'text','name':spec['name'],'dataset_query':{},'visualization_settings':{}}})
-            old_text=[d for d in existing if not d.get('card_id') and d.get('visualization_settings',{}).get('virtual_card',{}).get('name')==spec['name']]
-            if old_text: payload['id']=old_text[0]['id']
-            layout.append(payload); continue
-        body=dict(name=spec['name'],description=OWNER+'\n'+spec.get('description',''),display=spec['display'],
-                  visualization_settings=spec['visualization_settings'],dataset_query={'type':'native','database':database_id,
-                  'native':{'query':spec['sql'],'template-tags':{'commodity':{'id':'commodity','name':'commodity','display-name':'Mặt hàng','type':'text','required':True,'default':'Cà phê'}}}})
-        # Position reuse can alias the failure limits card with a restored chart.
-        # Stable owned names identify cards; retired questions remain historical.
-        old=by_name.get(spec['name'])
-        if mode=='verify':
-            if not old: raise RuntimeError('Card missing: '+spec['name'])
-            actual=api.call('GET',f"card/{old['card_id']}")
-            if not card_matches(actual,body): raise RuntimeError('Card differs: '+spec['name'])
-            response=api.call('POST',f"card/{old['card_id']}/query",{'parameters':[{'id':'commodity','type':'category','target':['variable',['template-tag','commodity']],'value':'Cà phê'}]})
-            if response.get('error') or response.get('status')=='failed': raise RuntimeError('Card query failed: '+spec['name'])
-            card_id=old['card_id']
-        elif old:
-            actual=api.call('GET',f"card/{old['card_id']}")
-            if not card_matches(actual,body): api.call('PUT',f"card/{old['card_id']}",body)
-            card_id=old['card_id']
-        else: card_id=api.call('POST','card',body)['id']
-        row,col,sx,sy=([(0,0,24,6),(6,0,24,6)] if len(specs)==2 else [(0,0,24,6),(6,0,12,7),(6,12,12,7),(13,0,24,5),(18,0,24,6),(24,0,24,6)])[i]
-        layout.append(dict(id=old['id'] if old else -(i+1),card_id=card_id,row=row,col=col,size_x=sx,size_y=sy,
-            parameter_mappings=[{'parameter_id':'commodity','card_id':card_id,'target':['variable',['template-tag','commodity']]}],visualization_settings={'card.description':spec.get('description','')}))
-    if mode=='verify':
-        if len(existing)!=len(specs) or dashboard.get('parameters')!=[parameter]: raise RuntimeError('Invalid layout/filter')
-        fields=LAYOUT_FIELDS[1:]
-        expected={c['id']:c for c in layout}
-        for actual in existing:
-            wanted=expected.get(actual['id'])
-            if wanted is None or any(actual.get(k)!=wanted[k] for k in fields): raise RuntimeError('Layout/text differs')
+def configure(api, snapshot, tables, run_id, mode, database_id=None):
+    databases = api.call('GET', 'database')['data']
+    if database_id is None:
+        candidates = [d for d in databases if d.get('engine') in ('starburst', 'trino')]
+        if len(candidates) != 1:
+            raise ValueError('Supply --database-id for the existing Trino connection')
+        database_id = candidates[0]['id']
+    if not any(d['id'] == database_id and d.get('engine') in ('starburst', 'trino') for d in databases):
+        raise ValueError('Expected an existing Trino database')
+    desired_cards = copy.deepcopy(snapshot['cards'])
+    # The two scatter cards share the profile table; the remaining cards use medians and peers.
+    for card, table in zip(desired_cards, [tables[0], tables[0], tables[1], tables[2]]):
+        sql = re.sub(r'iceberg\.ml_reporting\.\w+', table, sql_of(card))
+        sql = re.sub(r"run_id\s*=\s*'[^']*'", 'run_id = ' + literal(run_id), sql)
+        card['dataset_query'] = {'database': database_id, 'type': 'native',
+                                 'native': {'query': sql, 'template-tags': {
+                                     'commodity': {'id': 'commodity', 'name': 'commodity',
+                                                   'display-name': 'Mặt hàng', 'type': 'text',
+                                                   'required': True, 'default': 'Cà phê'}}}}
+        for commodity in COMMODITIES:
+            result = api.call('POST', 'dataset', {'database': database_id, 'type': 'native',
+                              'native': {'query': sql.replace('{{commodity}}', literal(commodity))}})
+            if result.get('status') != 'completed' or not result.get('data', {}).get('rows'):
+                raise ValueError('Dashboard query failed: ' + card['name'])
+    matches = [d for d in api.call('GET', 'dashboard') if d.get('description') == OWNER]
+    if len(matches) > 1:
+        raise ValueError('Duplicate owned dashboards')
+    if mode == 'verify' and not matches:
+        raise ValueError('Dashboard missing')
+    collections = [c for c in api.call('GET', 'collection') if c['name'] == 'ML - Kmeans']
+    if len(collections) > 1:
+        raise ValueError('Duplicate ML collections')
+    if not collections:
+        if mode == 'verify':
+            raise ValueError('ML collection missing')
+        collections = [api.call('POST', 'collection', {'name': 'ML - Kmeans'})]
+    collection = collections[0]['id']
+    if matches:
+        dashboard = api.call('GET', f"dashboard/{matches[0]['id']}")
     else:
-        def normalize(items):
-            return [{k:v for k,v in d.items() if k in LAYOUT_FIELDS} for d in items]
-        if dashboard.get('parameters')!=[parameter] or sorted(normalize(existing),key=lambda c:c['id'])!=sorted(normalize(layout),key=lambda c:c['id']):
-            api.call('PUT',f'dashboard/{dashboard_id}',{'parameters':[parameter],'dashcards':layout})
-    return {'dashboard_id':dashboard_id,'card_ids':[c['card_id'] for c in layout if c['card_id']], 'mode':mode}
+        dashboard = api.call('POST', 'dashboard', {'name': snapshot['dashboard']['name'],
+                             'description': OWNER, 'collection_id': collection})
+        dashboard = api.call('GET', f"dashboard/{dashboard['id']}")
+    old = dashboard.get('dashcards', [])
+    if any(c.get('card_id') and not (c.get('card', {}).get('description') or '').startswith(OWNER) for c in old):
+        raise ValueError('Dashboard contains an unowned question')
+    saved = api.call('GET', 'card')
+    id_map = {}
+    for card in desired_cards:
+        body = {k: card[k] for k in ('name', 'description', 'display', 'dataset_query', 'visualization_settings')}
+        body['collection_id'] = collection
+        candidates = [c for c in saved if c['name'] == card['name'] and (c.get('description') or '').startswith(OWNER)]
+        if len(candidates) > 1:
+            raise ValueError('Duplicate owned question: ' + card['name'])
+        if candidates:
+            current = api.call('GET', f"card/{candidates[0]['id']}")
+            equal = (normalized_query(current) == normalized_query(card)
+                     and all(current.get(k) == v for k, v in body.items() if k != 'dataset_query'))
+            if not equal:
+                if mode == 'verify':
+                    raise ValueError('Question differs: ' + card['name'])
+                api.call('PUT', f"card/{current['id']}", body)
+            cid = current['id']
+        else:
+            if mode == 'verify':
+                raise ValueError('Question missing: ' + card['name'])
+            cid = api.call('POST', 'card', body)['id']
+        id_map[card['id']] = cid
+    layout = []
+    for index, dc in enumerate(snapshot['dashcards']):
+        item = copy.deepcopy(dc)
+        item['id'] = -(index + 1)
+        if item.get('card_id'):
+            item['card_id'] = id_map[item['card_id']]
+            found = next((c for c in old if c.get('card_id') == item['card_id']), None)
+            for parameter in item.get('parameter_mappings') or []:
+                parameter['card_id'] = item['card_id']
+        else:
+            found = next((c for c in old if not c.get('card_id') and c['row'] == item['row']), None)
+        if found:
+            item['id'] = found['id']
+        layout.append(item)
+    fields = ('id', 'card_id', 'row', 'col', 'size_x', 'size_y', 'dashboard_tab_id',
+              'parameter_mappings', 'visualization_settings')
+    def normalize(items):
+        return sorted(({k: d.get(k) for k in fields} for d in items), key=lambda d: d['id'])
+    body = {'name': snapshot['dashboard']['name'], 'description': OWNER,
+            'collection_id': collection, 'parameters': snapshot['dashboard']['parameters'], 'dashcards': layout}
+    equal = (normalize(old) == normalize(layout)
+             and all(dashboard.get(k) == v for k, v in body.items() if k != 'dashcards'))
+    if not equal:
+        if mode == 'verify':
+            raise ValueError('Dashboard layout/filter differs')
+        api.call('PUT', f"dashboard/{dashboard['id']}", body)
+    return {'url': api.url + f"/dashboard/{dashboard['id']}", 'cards': list(id_map.values())}
 
 
 def main():
-    parser=argparse.ArgumentParser(); parser.add_argument('--run-dir'); parser.add_argument('--database-id',type=int)
-    parser.add_argument('--mode',choices=['dry-run','verify','apply','inventory'],default='dry-run')
-    args=parser.parse_args()
-    if args.mode=='inventory':
-        api=API(); dashboards=api.call('GET','dashboard'); cards_all=api.call('GET','card')
-        usage={}
-        for d in dashboards:
-            detail=api.call('GET',f"dashboard/{d['id']}")
-            for c in detail.get('dashcards',[]): usage.setdefault(c.get('card_id'),[]).append(d['id'])
-        terms=['market_risk','robusta_price','xgboost','logistic','expected loss','forecast']
-        print(json.dumps([dict(id=c['id'],name=c['name'],dashboard_ids=usage.get(c['id'],[]),decision='RETAIN_PENDING_OWNERSHIP_REVIEW') for c in cards_all if any(t in json.dumps(c).lower() for t in terms)],ensure_ascii=False,indent=2)); return
-    if not args.run_dir: parser.error('--run-dir required')
-    m=verify_run(args.run_dir); root=Path(args.run_dir)
-    feasibility=json.loads((root/'feasibility_report.json').read_text())
-    m['historical_window']=f"{feasibility['window_start_year']}–{feasibility['window_end_year']}"
-    success=m['run_status']=='SUCCESS'
-    specs=cards(m,pd.read_csv(root/'country_commodity_profiles.csv',dtype={'country_m49_code':str}) if success else pd.DataFrame(),pd.read_csv(root/'vietnam_competitor_context.csv',dtype={'country_m49_code':str}) if success else pd.DataFrame())
-    if args.mode=='dry-run': print(json.dumps(specs,ensure_ascii=False,indent=2)); return
-    if not args.database_id: parser.error('--database-id required')
-    print(json.dumps(provision(API(),specs,args.database_id,args.mode)))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--publication', type=Path, help='Receipt do bước nạp dữ liệu tạo; mặc định run đã ghim')
+    parser.add_argument('--mode', choices=['dry-run', 'apply', 'verify'], default='dry-run')
+    parser.add_argument('--database-id', type=int)
+    args = parser.parse_args()
+    receipt = load_publication(args.publication)
+    # This step only SELECTs existing tables; it cannot create or load them.
+    verify_publication(receipt)
+    if receipt['selected_k'] != 3 or receipt['science_fingerprint'] != 'fc65a34a8b5626728bc0347adf21f8caebf851ee82a8c4bf8d71e9b75e3dc84f':
+        raise ValueError('Review the Markdown conclusions for this different ML result before applying')
+    tables = [entry['table'] for entry in receipt['tables']]
+    print(json.dumps({'run_id': receipt['run_id'], 'tables': tables,
+                      'counts': [entry['row_count'] for entry in receipt['tables']]}))
+    if args.mode in ('apply', 'verify'):
+        snapshot = dashboard_spec()
+        print(json.dumps(configure(API(), snapshot, tables, receipt['run_id'], args.mode, args.database_id)))
 
 
-if __name__=='__main__': main()
+if __name__ == '__main__':
+    main()
