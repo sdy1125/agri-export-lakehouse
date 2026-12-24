@@ -1,0 +1,15 @@
+{
+  "source": "ML_BAO_CAO/KET_QUA_RUN",
+  "verified_at": "2026-12-24",
+  "artifacts": {
+    "metrics.json": "e4fb5f10ef4e7204e8f4feba219e485d861ba9392affbb3068e2b9a79b0d1c79",
+    "input_manifest.json": "add8d43026be1ede0f9515239cca8c3f423c2e313425ef7df721c2f348cbc295",
+    "feature_manifest.json": "009e6aa6e725cc033f48270e874054044f7a0bf130b04737e92013b1bcc4c829",
+    "feasibility_report.json": "306ff79b06abc36b07d4264d5520d367306df311320412f81f9cae3c354e0133",
+    "model_selection_metrics.csv": "abf9d52b4668e58c1b885cb6a9c23b1b2b79d0080c0897a8e18a977c47c4d41f",
+    "cluster_membership_summary.csv": "81483736288aa868cdda6339a8c20a094e3f4086997a7a648a9f206c42ea3303",
+    "cluster_bootstrap_stability_summary.csv": "5ff33c8219b23aca6e8bbec44ecef71e1291030df51f0860c99504b6d93a1007",
+    "cluster_jackknife_summary.csv": "016cde26e888f18168dd7562c43b230ed13c6b6077b2283a275a6bfe142562e4",
+    "cluster_profile_summary.csv": "6fa5403700e678d5e3464136bc53dd1ba307145672ac6013629d0e9be541e574"
+  }
+}

@@ -1,0 +1,512 @@
+{
+  "exported_at": "2026-12-24",
+  "source": "http://localhost:3001",
+  "dashboard": {
+    "id": 6,
+    "name": "MY | Báo cáo sản xuất và thời tiết (F01 - F02 - F06)",
+    "description": "Ba bài phân tích nhiều năm: năng lực cung quốc gia, vùng nguyên liệu và điều kiện thời tiết. Không có bộ lọc; không suy diễn quan hệ nhân quả.",
+    "parameters": [],
+    "tabs": [
+      {
+        "id": 7,
+        "dashboard_id": 6,
+        "name": "01 · Sản xuất quốc gia",
+        "position": 0,
+        "entity_id": "QYfh-xm_byoI4s0JQJujf",
+        "created_at": "2026-11-27T11:48:12.877861Z",
+        "updated_at": "2026-11-27T11:48:12.877861Z"
+      },
+      {
+        "id": 13,
+        "dashboard_id": 6,
+        "name": "02 · Vùng nguyên liệu",
+        "position": 1,
+        "entity_id": "zeH_wpUBTCxh47uSrcZif",
+        "created_at": "2026-12-07T14:26:38.362523Z",
+        "updated_at": "2026-12-07T14:26:38.362523Z"
+      },
+      {
+        "id": 15,
+        "dashboard_id": 6,
+        "name": "03 · Rủi ro khí hậu nguồn cung",
+        "position": 2,
+        "entity_id": "7fGbbUMacMAS6vD1EQ1SM",
+        "created_at": "2026-12-10T13:39:12.878412Z",
+        "updated_at": "2026-12-10T13:39:12.878412Z"
+      }
+    ],
+    "collection_id": 6
+  },
+  "dashcards": [
+    {
+      "id": 308,
+      "card_id": null,
+      "row": 0,
+      "col": 0,
+      "size_x": 24,
+      "size_y": 2,
+      "dashboard_tab_id": 7,
+      "parameter_mappings": [],
+      "visualization_settings": {
+        "virtual_card": {
+          "display": "text"
+        },
+        "text": "**CÂU HỎI:** nguồn cung cà phê, hồ tiêu và cao su trên thế giới thay đổi ra sao trong 2015–2024? Chỉ dùng các quốc gia có đủ số liệu cả 10 năm để so sánh công bằng."
+      }
+    },
+    {
+      "id": 310,
+      "card_id": null,
+      "row": 0,
+      "col": 0,
+      "size_x": 24,
+      "size_y": 2,
+      "dashboard_tab_id": 13,
+      "parameter_mappings": [],
+      "visualization_settings": {
+        "virtual_card": {
+          "display": "text"
+        },
+        "text": "**CÂU HỎI:** nguồn cung địa phương của cà phê, hồ tiêu và cao su thay đổi thế nào từ 2020 đến 2023?"
+      }
+    },
+    {
+      "id": 311,
+      "card_id": null,
+      "row": 28,
+      "col": 0,
+      "size_x": 24,
+      "size_y": 2,
+      "dashboard_tab_id": 13,
+      "parameter_mappings": [],
+      "visualization_settings": {
+        "virtual_card": {
+          "display": "text"
+        },
+        "text": "* Cột chồng cho biết phần sản lượng cà phê của Đắk Lắk, Đắk Nông, Gia Lai và 10 tỉnh còn lại trong từng năm.\n* Bảng biến động xếp từng mặt hàng từ tỉnh tăng mạnh đến tỉnh giảm sâu.\n* Phân tích chỉ áp dụng cho các tỉnh theo dõi đủ 2020–2023, không thay thế tổng sản lượng quốc gia."
+      }
+    },
+    {
+      "id": 312,
+      "card_id": null,
+      "row": 0,
+      "col": 0,
+      "size_x": 24,
+      "size_y": 2,
+      "dashboard_tab_id": 15,
+      "parameter_mappings": [],
+      "visualization_settings": {
+        "virtual_card": {
+          "display": "text"
+        },
+        "text": "**CÂU HỎI:** điều kiện nhiệt độ, lượng mưa và mức độ phơi lộ nóng bất thường tại các tỉnh trồng cà phê (2018–2023) thay đổi như thế nào so với lịch sử 2000–2023?"
+      }
+    },
+    {
+      "id": 313,
+      "card_id": null,
+      "row": 17,
+      "col": 0,
+      "size_x": 24,
+      "size_y": 4,
+      "dashboard_tab_id": 15,
+      "parameter_mappings": [],
+      "visualization_settings": {
+        "virtual_card": {
+          "display": "text"
+        },
+        "text": "* “Vùng nóng bất thường” là tỉnh có nhiệt độ năm cao hơn mức trung bình 2000–2023 của chính tỉnh đó từ 1 độ lệch chuẩn (+1 SD) trở lên.\n* Giai đoạn 2018–2023 (nhóm tỉnh đủ chuỗi số liệu): Đắk Lắk, Đắk Nông, Gia Lai (>91% sản lượng 2023) chưa vượt +1 SD; các năm nóng bất thường chỉ rơi vào Sơn La, Bình Thuận, Khánh Hòa, Phú Yên, Đồng Nai, Quảng Trị và Nghệ An.\n"
+      }
+    },
+    {
+      "id": 314,
+      "card_id": 184,
+      "row": 2,
+      "col": 0,
+      "size_x": 24,
+      "size_y": 7,
+      "dashboard_tab_id": 7,
+      "parameter_mappings": [],
+      "visualization_settings": {}
+    },
+    {
+      "id": 315,
+      "card_id": 185,
+      "row": 9,
+      "col": 0,
+      "size_x": 24,
+      "size_y": 7,
+      "dashboard_tab_id": 7,
+      "parameter_mappings": [],
+      "visualization_settings": {}
+    },
+    {
+      "id": 316,
+      "card_id": 186,
+      "row": 16,
+      "col": 0,
+      "size_x": 12,
+      "size_y": 5,
+      "dashboard_tab_id": 7,
+      "parameter_mappings": [],
+      "visualization_settings": {}
+    },
+    {
+      "id": 317,
+      "card_id": 187,
+      "row": 16,
+      "col": 12,
+      "size_x": 12,
+      "size_y": 5,
+      "dashboard_tab_id": 7,
+      "parameter_mappings": [],
+      "visualization_settings": {}
+    },
+    {
+      "id": 318,
+      "card_id": 188,
+      "row": 2,
+      "col": 0,
+      "size_x": 24,
+      "size_y": 7,
+      "dashboard_tab_id": 13,
+      "parameter_mappings": [],
+      "visualization_settings": {}
+    },
+    {
+      "id": 319,
+      "card_id": 189,
+      "row": 9,
+      "col": 0,
+      "size_x": 24,
+      "size_y": 5,
+      "dashboard_tab_id": 13,
+      "parameter_mappings": [],
+      "visualization_settings": {}
+    },
+    {
+      "id": 320,
+      "card_id": 190,
+      "row": 14,
+      "col": 0,
+      "size_x": 24,
+      "size_y": 8,
+      "dashboard_tab_id": 13,
+      "parameter_mappings": [],
+      "visualization_settings": {}
+    },
+    {
+      "id": 321,
+      "card_id": 191,
+      "row": 22,
+      "col": 0,
+      "size_x": 24,
+      "size_y": 6,
+      "dashboard_tab_id": 13,
+      "parameter_mappings": [],
+      "visualization_settings": {}
+    },
+    {
+      "id": 322,
+      "card_id": 192,
+      "row": 2,
+      "col": 0,
+      "size_x": 12,
+      "size_y": 6,
+      "dashboard_tab_id": 15,
+      "parameter_mappings": [],
+      "visualization_settings": {}
+    },
+    {
+      "id": 323,
+      "card_id": 193,
+      "row": 2,
+      "col": 12,
+      "size_x": 12,
+      "size_y": 6,
+      "dashboard_tab_id": 15,
+      "parameter_mappings": [],
+      "visualization_settings": {}
+    },
+    {
+      "id": 324,
+      "card_id": 194,
+      "row": 8,
+      "col": 0,
+      "size_x": 24,
+      "size_y": 9,
+      "dashboard_tab_id": 15,
+      "parameter_mappings": [],
+      "visualization_settings": {}
+    }
+  ],
+  "cards": [
+    {
+      "id": 184,
+      "name": "Quy mô nguồn cung toàn cầu trên tập quốc gia cố định (2015=100)",
+      "description": "MY - F01 / supply_trend. ",
+      "display": "line",
+      "dataset_query": {
+        "stages": [
+          {
+            "lib/type": "mbql.stage/native",
+            "native": "WITH base AS (\n SELECT p.calendar_year AS year, c.commodity_code AS commodity,\n        co.country_name AS country, co.is_aggregate,\n        f.country_key, f.production_tonnes AS production,\n        f.area_harvested_ha AS area\n FROM iceberg.gold_semantic.fact_production_national f\n JOIN iceberg.gold_semantic.dim_period p ON p.period_key=f.period_key\n JOIN iceberg.gold_semantic.dim_commodity c ON c.commodity_key=f.commodity_key\n JOIN iceberg.gold_semantic.dim_country co ON co.country_key=f.country_key\n WHERE p.period_type='YEAR' AND p.calendar_year BETWEEN 2015 AND 2024\n   AND c.commodity_code IN ('COFFEE','PEPPER','RUBBER')\n   AND co.is_aggregate=false AND f.production_tonnes IS NOT NULL\n   AND f.area_harvested_ha > 0\n), panel AS (\n SELECT commodity, country_key FROM base GROUP BY 1,2 HAVING COUNT(DISTINCT year)=10\n), fixed AS (\n SELECT b.* FROM base b JOIN panel x ON x.commodity=b.commodity AND x.country_key=b.country_key\n), annual AS (\n SELECT commodity, year, SUM(production) AS production, SUM(area) AS area,\n        SUM(production)*1000.0/NULLIF(SUM(area),0) AS yield_kg_ha\n FROM fixed GROUP BY 1,2\n)\n\n, indexed AS (SELECT annual.*, 100.0*production / NULLIF(MAX(CASE WHEN year=2015 THEN production END) OVER(PARTITION BY commodity),0) AS idx FROM annual)\nSELECT CAST(year AS varchar) AS \"Năm\",\n CAST(ROUND(MAX(CASE WHEN commodity='COFFEE' THEN idx END),1) AS DOUBLE) AS \"Cà phê (2015=100)\",\n CAST(ROUND(MAX(CASE WHEN commodity='PEPPER' THEN idx END),1) AS DOUBLE) AS \"Hồ tiêu (2015=100)\",\n CAST(ROUND(MAX(CASE WHEN commodity='RUBBER' THEN idx END),1) AS DOUBLE) AS \"Cao su (2015=100)\"\nFROM indexed GROUP BY year ORDER BY year"
+          }
+        ],
+        "lib/type": "mbql/query",
+        "database": 2
+      },
+      "visualization_settings": {
+        "graph.dimensions": [
+          "Năm"
+        ],
+        "graph.metrics": [
+          "Cà phê (2015=100)",
+          "Hồ tiêu (2015=100)",
+          "Cao su (2015=100)"
+        ]
+      },
+      "parameters": [],
+      "collection_id": 6
+    },
+    {
+      "id": 185,
+      "name": "Nguồn tăng sản lượng Việt Nam: diện tích hay năng suất (2015–2024)",
+      "description": "MY - F01 / drivers. ",
+      "display": "bar",
+      "dataset_query": {
+        "stages": [
+          {
+            "lib/type": "mbql.stage/native",
+            "native": "WITH base AS (\n SELECT p.calendar_year AS year, c.commodity_code AS commodity,\n        co.country_name AS country, co.is_aggregate,\n        f.country_key, f.production_tonnes AS production,\n        f.area_harvested_ha AS area\n FROM iceberg.gold_semantic.fact_production_national f\n JOIN iceberg.gold_semantic.dim_period p ON p.period_key=f.period_key\n JOIN iceberg.gold_semantic.dim_commodity c ON c.commodity_key=f.commodity_key\n JOIN iceberg.gold_semantic.dim_country co ON co.country_key=f.country_key\n WHERE p.period_type='YEAR' AND p.calendar_year BETWEEN 2015 AND 2024\n   AND c.commodity_code IN ('COFFEE','PEPPER','RUBBER')\n   AND co.is_aggregate=false AND f.production_tonnes IS NOT NULL\n   AND f.area_harvested_ha > 0\n), panel AS (\n SELECT commodity, country_key FROM base GROUP BY 1,2 HAVING COUNT(DISTINCT year)=10\n), fixed AS (\n SELECT b.* FROM base b JOIN panel x ON x.commodity=b.commodity AND x.country_key=b.country_key\n), annual AS (\n SELECT commodity, year, SUM(production) AS production, SUM(area) AS area,\n        SUM(production)*1000.0/NULLIF(SUM(area),0) AS yield_kg_ha\n FROM fixed GROUP BY 1,2\n)\n\nSELECT commodity AS \"Mặt hàng\",\n CAST(ROUND(100.0*(MAX(CASE WHEN year=2024 AND country='Viet Nam' THEN production END)-MAX(CASE WHEN year=2015 AND country='Viet Nam' THEN production END))/NULLIF(MAX(CASE WHEN year=2015 AND country='Viet Nam' THEN production END),0),1) AS DOUBLE) AS \"Tăng sản lượng (%)\",\n CAST(ROUND(100.0*(MAX(CASE WHEN year=2024 AND country='Viet Nam' THEN area END)-MAX(CASE WHEN year=2015 AND country='Viet Nam' THEN area END))/NULLIF(MAX(CASE WHEN year=2015 AND country='Viet Nam' THEN area END),0),1) AS DOUBLE) AS \"Tăng diện tích (%)\",\n CAST(ROUND(100.0*((SUM(CASE WHEN year=2024 AND country='Viet Nam' THEN production END)*1000.0/NULLIF(SUM(CASE WHEN year=2024 AND country='Viet Nam' THEN area END),0))-(SUM(CASE WHEN year=2015 AND country='Viet Nam' THEN production END)*1000.0/NULLIF(SUM(CASE WHEN year=2015 AND country='Viet Nam' THEN area END),0)))/NULLIF((SUM(CASE WHEN year=2015 AND country='Viet Nam' THEN production END)*1000.0/NULLIF(SUM(CASE WHEN year=2015 AND country='Viet Nam' THEN area END),0)),0),1) AS DOUBLE) AS \"Tăng năng suất (%)\"\nFROM fixed GROUP BY commodity ORDER BY commodity"
+          }
+        ],
+        "lib/type": "mbql/query",
+        "database": 2
+      },
+      "visualization_settings": {
+        "graph.dimensions": [
+          "Mặt hàng"
+        ],
+        "graph.metrics": [
+          "Tăng sản lượng (%)",
+          "Tăng diện tích (%)",
+          "Tăng năng suất (%)"
+        ]
+      },
+      "parameters": [],
+      "collection_id": 6
+    },
+    {
+      "id": 186,
+      "name": "Quốc gia đủ cặp sản lượng–diện tích suốt 2015–2024",
+      "description": "MY - F01 / panel_coverage. ",
+      "display": "table",
+      "dataset_query": {
+        "stages": [
+          {
+            "lib/type": "mbql.stage/native",
+            "native": "WITH base AS (\n SELECT p.calendar_year AS year, c.commodity_code AS commodity,\n        co.country_name AS country, co.is_aggregate,\n        f.country_key, f.production_tonnes AS production,\n        f.area_harvested_ha AS area\n FROM iceberg.gold_semantic.fact_production_national f\n JOIN iceberg.gold_semantic.dim_period p ON p.period_key=f.period_key\n JOIN iceberg.gold_semantic.dim_commodity c ON c.commodity_key=f.commodity_key\n JOIN iceberg.gold_semantic.dim_country co ON co.country_key=f.country_key\n WHERE p.period_type='YEAR' AND p.calendar_year BETWEEN 2015 AND 2024\n   AND c.commodity_code IN ('COFFEE','PEPPER','RUBBER')\n   AND co.is_aggregate=false AND f.production_tonnes IS NOT NULL\n   AND f.area_harvested_ha > 0\n), panel AS (\n SELECT commodity, country_key FROM base GROUP BY 1,2 HAVING COUNT(DISTINCT year)=10\n), fixed AS (\n SELECT b.* FROM base b JOIN panel x ON x.commodity=b.commodity AND x.country_key=b.country_key\n), annual AS (\n SELECT commodity, year, SUM(production) AS production, SUM(area) AS area,\n        SUM(production)*1000.0/NULLIF(SUM(area),0) AS yield_kg_ha\n FROM fixed GROUP BY 1,2\n)\n\nSELECT commodity AS \"Mặt hàng\", COUNT(DISTINCT country_key) AS \"Số quốc gia trong tập cố định\" FROM fixed GROUP BY commodity ORDER BY commodity"
+          }
+        ],
+        "lib/type": "mbql/query",
+        "database": 2
+      },
+      "visualization_settings": {},
+      "parameters": [],
+      "collection_id": 6
+    },
+    {
+      "id": 187,
+      "name": "Minh họa quy mô: 10 nước sản xuất lớn nhất năm 2024",
+      "description": "MY - F01 / latest_rank. ",
+      "display": "table",
+      "dataset_query": {
+        "stages": [
+          {
+            "lib/type": "mbql.stage/native",
+            "native": "WITH base AS (\n SELECT p.calendar_year AS year, c.commodity_code AS commodity,\n        co.country_name AS country, co.is_aggregate,\n        f.country_key, f.production_tonnes AS production,\n        f.area_harvested_ha AS area\n FROM iceberg.gold_semantic.fact_production_national f\n JOIN iceberg.gold_semantic.dim_period p ON p.period_key=f.period_key\n JOIN iceberg.gold_semantic.dim_commodity c ON c.commodity_key=f.commodity_key\n JOIN iceberg.gold_semantic.dim_country co ON co.country_key=f.country_key\n WHERE p.period_type='YEAR' AND p.calendar_year BETWEEN 2015 AND 2024\n   AND c.commodity_code IN ('COFFEE','PEPPER','RUBBER')\n   AND co.is_aggregate=false AND f.production_tonnes IS NOT NULL\n   AND f.area_harvested_ha > 0\n), panel AS (\n SELECT commodity, country_key FROM base GROUP BY 1,2 HAVING COUNT(DISTINCT year)=10\n), fixed AS (\n SELECT b.* FROM base b JOIN panel x ON x.commodity=b.commodity AND x.country_key=b.country_key\n), annual AS (\n SELECT commodity, year, SUM(production) AS production, SUM(area) AS area,\n        SUM(production)*1000.0/NULLIF(SUM(area),0) AS yield_kg_ha\n FROM fixed GROUP BY 1,2\n)\n\nSELECT commodity AS \"Mặt hàng\", country AS \"Quốc gia\", CAST(ROUND(production,1) AS DOUBLE) AS \"Sản lượng (tấn)\"\nFROM (SELECT *, ROW_NUMBER() OVER(PARTITION BY commodity ORDER BY production DESC) AS r FROM fixed WHERE year=2024) t WHERE r<=10 ORDER BY commodity, r"
+          }
+        ],
+        "lib/type": "mbql/query",
+        "database": 2
+      },
+      "visualization_settings": {},
+      "parameters": [],
+      "collection_id": 6
+    },
+    {
+      "id": 188,
+      "name": "Sản lượng địa phương của ba mặt hàng thay đổi thế nào? (2020 = 100)",
+      "description": "MY - F02 / local_index. ",
+      "display": "line",
+      "dataset_query": {
+        "stages": [
+          {
+            "lib/type": "mbql.stage/native",
+            "native": "WITH raw AS (\n SELECT c.commodity_code commodity, p.calendar_year year, g.geography_key, g.geography_name province, f.production_tonnes production\n FROM iceberg.gold_semantic.fact_production_provincial_canonical f JOIN iceberg.gold_semantic.dim_period p ON p.period_key=f.period_key JOIN iceberg.gold_semantic.dim_geography g ON g.geography_key=f.geography_key JOIN iceberg.gold_semantic.dim_commodity c ON c.commodity_key=f.commodity_key\n WHERE p.period_type='YEAR' AND p.calendar_year BETWEEN 2020 AND 2023 AND g.geography_level='PROVINCE' AND g.geography_version='as_published' AND f.coverage_code='ALL_PRODUCERS' AND f.record_status_code='FINAL' AND coalesce(f.production_tonnes_conflict,false)=false AND f.production_tonnes IS NOT NULL AND c.commodity_code IN ('COFFEE','PEPPER','RUBBER')\n), panel AS (SELECT commodity, geography_key FROM raw GROUP BY 1,2 HAVING count(DISTINCT year)=4), b AS (SELECT r.* FROM raw r JOIN panel q ON r.commodity=q.commodity AND r.geography_key=q.geography_key), annual AS (SELECT commodity,year,sum(production) production FROM b GROUP BY 1,2), idx AS (SELECT *,100.0*production/nullif(max(CASE WHEN year=2020 THEN production END) OVER(PARTITION BY commodity),0) value FROM annual)\nSELECT CAST(year AS varchar) AS \"Năm\",CAST(round(max(CASE WHEN commodity='COFFEE' THEN value END),1) AS DOUBLE) AS \"Cà phê\",CAST(round(max(CASE WHEN commodity='PEPPER' THEN value END),1) AS DOUBLE) AS \"Hồ tiêu\",CAST(round(max(CASE WHEN commodity='RUBBER' THEN value END),1) AS DOUBLE) AS \"Cao su\" FROM idx GROUP BY year ORDER BY year"
+          }
+        ],
+        "lib/type": "mbql/query",
+        "database": 2
+      },
+      "visualization_settings": {
+        "graph.dimensions": [
+          "Năm"
+        ],
+        "graph.metrics": [
+          "Cà phê",
+          "Hồ tiêu",
+          "Cao su"
+        ]
+      },
+      "parameters": [],
+      "collection_id": 6
+    },
+    {
+      "id": 189,
+      "name": "Phạm vi địa phương được theo dõi",
+      "description": "MY - F02 / local_coverage. ",
+      "display": "table",
+      "dataset_query": {
+        "stages": [
+          {
+            "lib/type": "mbql.stage/native",
+            "native": "WITH raw AS (\n SELECT c.commodity_code commodity, p.calendar_year year, g.geography_key, g.geography_name province, f.production_tonnes production\n FROM iceberg.gold_semantic.fact_production_provincial_canonical f JOIN iceberg.gold_semantic.dim_period p ON p.period_key=f.period_key JOIN iceberg.gold_semantic.dim_geography g ON g.geography_key=f.geography_key JOIN iceberg.gold_semantic.dim_commodity c ON c.commodity_key=f.commodity_key\n WHERE p.period_type='YEAR' AND p.calendar_year BETWEEN 2020 AND 2023 AND g.geography_level='PROVINCE' AND g.geography_version='as_published' AND f.coverage_code='ALL_PRODUCERS' AND f.record_status_code='FINAL' AND coalesce(f.production_tonnes_conflict,false)=false AND f.production_tonnes IS NOT NULL AND c.commodity_code IN ('COFFEE','PEPPER','RUBBER')\n), panel AS (SELECT commodity, geography_key FROM raw GROUP BY 1,2 HAVING count(DISTINCT year)=4), b AS (SELECT r.* FROM raw r JOIN panel q ON r.commodity=q.commodity AND r.geography_key=q.geography_key), annual AS (SELECT commodity,year,sum(production) production FROM b GROUP BY 1,2), idx AS (SELECT *,100.0*production/nullif(max(CASE WHEN year=2020 THEN production END) OVER(PARTITION BY commodity),0) value FROM annual)\nSELECT commodity AS \"Mặt hàng\",count(DISTINCT geography_key) AS \"Số tỉnh\",'2020–2023' AS \"Giai đoạn\" FROM b GROUP BY commodity ORDER BY commodity"
+          }
+        ],
+        "lib/type": "mbql/query",
+        "database": 2
+      },
+      "visualization_settings": {},
+      "parameters": [],
+      "collection_id": 6
+    },
+    {
+      "id": 190,
+      "name": "Địa phương nào tăng hoặc giảm sản lượng từ 2020 đến 2023?",
+      "description": "MY - F02 / local_change. ",
+      "display": "table",
+      "dataset_query": {
+        "stages": [
+          {
+            "lib/type": "mbql.stage/native",
+            "native": "WITH raw AS (\n SELECT c.commodity_code commodity, p.calendar_year year, g.geography_key, g.geography_name province, f.production_tonnes production\n FROM iceberg.gold_semantic.fact_production_provincial_canonical f JOIN iceberg.gold_semantic.dim_period p ON p.period_key=f.period_key JOIN iceberg.gold_semantic.dim_geography g ON g.geography_key=f.geography_key JOIN iceberg.gold_semantic.dim_commodity c ON c.commodity_key=f.commodity_key\n WHERE p.period_type='YEAR' AND p.calendar_year BETWEEN 2020 AND 2023 AND g.geography_level='PROVINCE' AND g.geography_version='as_published' AND f.coverage_code='ALL_PRODUCERS' AND f.record_status_code='FINAL' AND coalesce(f.production_tonnes_conflict,false)=false AND f.production_tonnes IS NOT NULL AND c.commodity_code IN ('COFFEE','PEPPER','RUBBER')\n), panel AS (SELECT commodity, geography_key FROM raw GROUP BY 1,2 HAVING count(DISTINCT year)=4), b AS (SELECT r.* FROM raw r JOIN panel q ON r.commodity=q.commodity AND r.geography_key=q.geography_key), annual AS (SELECT commodity,year,sum(production) production FROM b GROUP BY 1,2), idx AS (SELECT *,100.0*production/nullif(max(CASE WHEN year=2020 THEN production END) OVER(PARTITION BY commodity),0) value FROM annual)\nSELECT commodity AS \"Mặt hàng\",province AS \"Tỉnh\",CAST(round(max(CASE WHEN year=2020 THEN production END),1) AS DOUBLE) AS \"2020 (tấn)\",CAST(round(max(CASE WHEN year=2023 THEN production END),1) AS DOUBLE) AS \"2023 (tấn)\",CAST(round(100.0*(max(CASE WHEN year=2023 THEN production END)-max(CASE WHEN year=2020 THEN production END))/nullif(max(CASE WHEN year=2020 THEN production END),0),1) AS DOUBLE) AS \"Thay đổi (%)\" FROM b GROUP BY commodity,province ORDER BY commodity,\"Thay đổi (%)\" DESC"
+          }
+        ],
+        "lib/type": "mbql/query",
+        "database": 2
+      },
+      "visualization_settings": {},
+      "parameters": [],
+      "collection_id": 6
+    },
+    {
+      "id": 191,
+      "name": "Ba tỉnh nào quyết định tỷ trọng nguồn cung cà phê?",
+      "description": "MY - F02 / coffee_concentration. ",
+      "display": "bar",
+      "dataset_query": {
+        "stages": [
+          {
+            "lib/type": "mbql.stage/native",
+            "native": "WITH raw AS (\n SELECT c.commodity_code commodity, p.calendar_year year, g.geography_key, g.geography_name province, f.production_tonnes production\n FROM iceberg.gold_semantic.fact_production_provincial_canonical f JOIN iceberg.gold_semantic.dim_period p ON p.period_key=f.period_key JOIN iceberg.gold_semantic.dim_geography g ON g.geography_key=f.geography_key JOIN iceberg.gold_semantic.dim_commodity c ON c.commodity_key=f.commodity_key\n WHERE p.period_type='YEAR' AND p.calendar_year BETWEEN 2020 AND 2023 AND g.geography_level='PROVINCE' AND g.geography_version='as_published' AND f.coverage_code='ALL_PRODUCERS' AND f.record_status_code='FINAL' AND coalesce(f.production_tonnes_conflict,false)=false AND f.production_tonnes IS NOT NULL AND c.commodity_code IN ('COFFEE','PEPPER','RUBBER')\n), panel AS (SELECT commodity, geography_key FROM raw GROUP BY 1,2 HAVING count(DISTINCT year)=4), b AS (SELECT r.* FROM raw r JOIN panel q ON r.commodity=q.commodity AND r.geography_key=q.geography_key), annual AS (SELECT commodity,year,sum(production) production FROM b GROUP BY 1,2), idx AS (SELECT *,100.0*production/nullif(max(CASE WHEN year=2020 THEN production END) OVER(PARTITION BY commodity),0) value FROM annual)\nSELECT CAST(year AS varchar) AS \"Năm\",CAST(round(100.0*sum(CASE WHEN province='Đắk Lắk' THEN production END)/sum(production),1) AS DOUBLE) AS \"Đắk Lắk\",CAST(round(100.0*sum(CASE WHEN province='Đắk Nông' THEN production END)/sum(production),1) AS DOUBLE) AS \"Đắk Nông\",CAST(round(100.0*sum(CASE WHEN province='Gia Lai' THEN production END)/sum(production),1) AS DOUBLE) AS \"Gia Lai\",CAST(round(100.0*sum(CASE WHEN province NOT IN ('Đắk Lắk','Đắk Nông','Gia Lai') THEN production END)/sum(production),1) AS DOUBLE) AS \"10 tỉnh còn lại\" FROM b WHERE commodity='COFFEE' GROUP BY year ORDER BY year"
+          }
+        ],
+        "lib/type": "mbql/query",
+        "database": 2
+      },
+      "visualization_settings": {
+        "graph.dimensions": [
+          "Năm"
+        ],
+        "stackable.stack_type": "stacked",
+        "graph.metrics": [
+          "Đắk Lắk",
+          "Đắk Nông",
+          "Gia Lai",
+          "10 tỉnh còn lại"
+        ]
+      },
+      "parameters": [],
+      "collection_id": 6
+    },
+    {
+      "id": 192,
+      "name": "Nhiệt độ các tỉnh cà phê trọng điểm (2018–2023, °C)",
+      "description": "MY - F06 / coffee_temperature. ",
+      "display": "line",
+      "dataset_query": {
+        "stages": [
+          {
+            "lib/type": "mbql.stage/native",
+            "native": "WITH raw AS (\n SELECT c.commodity_code commodity, p.calendar_year year, g.geography_key, g.geography_name province, f.production_tonnes production\n FROM iceberg.gold_semantic.fact_production_provincial_canonical f\n JOIN iceberg.gold_semantic.dim_period p ON p.period_key=f.period_key\n JOIN iceberg.gold_semantic.dim_geography g ON g.geography_key=f.geography_key\n JOIN iceberg.gold_semantic.dim_commodity c ON c.commodity_key=f.commodity_key\n WHERE p.period_type='YEAR' AND p.calendar_year BETWEEN 2018 AND 2023\n   AND g.geography_level='PROVINCE' AND g.geography_version='as_published'\n   AND f.coverage_code='ALL_PRODUCERS' AND f.record_status_code='FINAL'\n   AND coalesce(f.production_tonnes_conflict,false)=false\n   AND f.production_tonnes IS NOT NULL AND c.commodity_code='COFFEE'\n), panel AS (\n SELECT geography_key FROM raw GROUP BY 1 HAVING count(DISTINCT year)=6\n), b AS (\n SELECT r.* FROM raw r JOIN panel q ON r.geography_key=q.geography_key\n), map(province,code) AS (\n VALUES ('Bình Phước','binh_phuoc'),('Bình Thuận','binh_thuan'),('Gia Lai','gia_lai'),('Khánh Hòa','khanh_hoa'),('Kon Tum','kon_tum'),('Nghệ An','nghe_an'),('Phú Yên','phu_yen'),('Quảng Trị','quang_tri'),('Sơn La','son_la'),('Điện Biên','dien_bien'),('Đắk Lắk','dak_lak'),('Đắk Nông','dak_nong'),('Đồng Nai','dong_nai'),('Lâm Đồng','lam_dong')\n), weather AS (\n SELECT p.calendar_year year, l.weather_location_code code, avg(w.temperature_avg_c) temp, sum(w.precipitation_mm) rain\n FROM iceberg.gold_semantic.weather_daily_canonical w\n JOIN iceberg.gold_semantic.dim_period p ON p.period_key=w.period_key\n JOIN iceberg.gold_semantic.dim_weather_location l ON l.weather_location_key=w.weather_location_key\n WHERE p.period_type='DAY' AND p.calendar_year BETWEEN 2000 AND 2023\n GROUP BY 1,2\n), stats AS (\n SELECT code, avg(temp) mt, stddev_samp(temp) st, avg(rain) mr, stddev_samp(rain) sr FROM weather GROUP BY code\n), joined AS (\n SELECT b.*, w.temp, w.rain, s.mt, (w.temp-s.mt)/nullif(s.st,0) ztemp, (w.rain-s.mr)/nullif(s.sr,0) zrain\n FROM b JOIN map m ON b.province=m.province JOIN weather w ON w.code=m.code AND w.year=b.year JOIN stats s ON s.code=m.code\n)\nSELECT CAST(year AS varchar) AS \"Năm\",CAST(round(max(CASE WHEN province='Đắk Lắk' THEN temp END),2) AS DOUBLE) AS \"Đắk Lắk\",CAST(round(max(CASE WHEN province='Đắk Nông' THEN temp END),2) AS DOUBLE) AS \"Đắk Nông\",CAST(round(max(CASE WHEN province='Gia Lai' THEN temp END),2) AS DOUBLE) AS \"Gia Lai\",\n CAST(round(avg(CASE WHEN province NOT IN ('Đắk Lắk','Đắk Nông','Gia Lai') THEN temp END),2) AS DOUBLE) AS \"Trung bình các tỉnh còn lại\"\nFROM joined GROUP BY year ORDER BY year"
+          }
+        ],
+        "lib/type": "mbql/query",
+        "database": 2
+      },
+      "visualization_settings": {
+        "graph.dimensions": [
+          "Năm"
+        ],
+        "graph.metrics": [
+          "Đắk Lắk",
+          "Đắk Nông",
+          "Gia Lai",
+          "Trung bình các tỉnh còn lại"
+        ]
+      },
+      "parameters": [],
+      "collection_id": 6
+    },
+    {
+      "id": 193,
+      "name": "Lượng mưa các tỉnh cà phê trọng điểm (2018–2023, mm)",
+      "description": "MY - F06 / coffee_rainfall. ",
+      "display": "line",
+      "dataset_query": {
+        "stages": [
+          {
+            "lib/type": "mbql.stage/native",
+            "native": "WITH raw AS (\n SELECT c.commodity_code commodity, p.calendar_year year, g.geography_key, g.geography_name province, f.production_tonnes production\n FROM iceberg.gold_semantic.fact_production_provincial_canonical f\n JOIN iceberg.gold_semantic.dim_period p ON p.period_key=f.period_key\n JOIN iceberg.gold_semantic.dim_geography g ON g.geography_key=f.geography_key\n JOIN iceberg.gold_semantic.dim_commodity c ON c.commodity_key=f.commodity_key\n WHERE p.period_type='YEAR' AND p.calendar_year BETWEEN 2018 AND 2023\n   AND g.geography_level='PROVINCE' AND g.geography_version='as_published'\n   AND f.coverage_code='ALL_PRODUCERS' AND f.record_status_code='FINAL'\n   AND coalesce(f.production_tonnes_conflict,false)=false\n   AND f.production_tonnes IS NOT NULL AND c.commodity_code='COFFEE'\n), panel AS (\n SELECT geography_key FROM raw GROUP BY 1 HAVING count(DISTINCT year)=6\n), b AS (\n SELECT r.* FROM raw r JOIN panel q ON r.geography_key=q.geography_key\n), map(province,code) AS (\n VALUES ('Bình Phước','binh_phuoc'),('Bình Thuận','binh_thuan'),('Gia Lai','gia_lai'),('Khánh Hòa','khanh_hoa'),('Kon Tum','kon_tum'),('Nghệ An','nghe_an'),('Phú Yên','phu_yen'),('Quảng Trị','quang_tri'),('Sơn La','son_la'),('Điện Biên','dien_bien'),('Đắk Lắk','dak_lak'),('Đắk Nông','dak_nong'),('Đồng Nai','dong_nai'),('Lâm Đồng','lam_dong')\n), weather AS (\n SELECT p.calendar_year year, l.weather_location_code code, avg(w.temperature_avg_c) temp, sum(w.precipitation_mm) rain\n FROM iceberg.gold_semantic.weather_daily_canonical w\n JOIN iceberg.gold_semantic.dim_period p ON p.period_key=w.period_key\n JOIN iceberg.gold_semantic.dim_weather_location l ON l.weather_location_key=w.weather_location_key\n WHERE p.period_type='DAY' AND p.calendar_year BETWEEN 2000 AND 2023\n GROUP BY 1,2\n), stats AS (\n SELECT code, avg(temp) mt, stddev_samp(temp) st, avg(rain) mr, stddev_samp(rain) sr FROM weather GROUP BY code\n), joined AS (\n SELECT b.*, w.temp, w.rain, s.mt, (w.temp-s.mt)/nullif(s.st,0) ztemp, (w.rain-s.mr)/nullif(s.sr,0) zrain\n FROM b JOIN map m ON b.province=m.province JOIN weather w ON w.code=m.code AND w.year=b.year JOIN stats s ON s.code=m.code\n)\nSELECT CAST(year AS varchar) AS \"Năm\",CAST(round(max(CASE WHEN province='Đắk Lắk' THEN rain END),1) AS DOUBLE) AS \"Đắk Lắk\",CAST(round(max(CASE WHEN province='Đắk Nông' THEN rain END),1) AS DOUBLE) AS \"Đắk Nông\",CAST(round(max(CASE WHEN province='Gia Lai' THEN rain END),1) AS DOUBLE) AS \"Gia Lai\",\n CAST(round(avg(CASE WHEN province NOT IN ('Đắk Lắk','Đắk Nông','Gia Lai') THEN rain END),1) AS DOUBLE) AS \"Trung bình các tỉnh còn lại\"\nFROM joined GROUP BY year ORDER BY year"
+          }
+        ],
+        "lib/type": "mbql/query",
+        "database": 2
+      },
+      "visualization_settings": {
+        "graph.dimensions": [
+          "Năm"
+        ],
+        "graph.metrics": [
+          "Đắk Lắk",
+          "Đắk Nông",
+          "Gia Lai",
+          "Trung bình các tỉnh còn lại"
+        ]
+      },
+      "parameters": [],
+      "collection_id": 6
+    },
+    {
+      "id": 194,
+      "name": "Chi tiết các tỉnh cà phê: mức lệch nhiệt độ và năm nóng bất thường (2018–2023)",
+      "description": "MY - F06 / coffee_hot_regions. ",
+      "display": "table",
+      "dataset_query": {
+        "stages": [
+          {
+            "lib/type": "mbql.stage/native",
+            "native": "WITH raw AS (\n SELECT c.commodity_code commodity, p.calendar_year year, g.geography_key, g.geography_name province, f.production_tonnes production\n FROM iceberg.gold_semantic.fact_production_provincial_canonical f\n JOIN iceberg.gold_semantic.dim_period p ON p.period_key=f.period_key\n JOIN iceberg.gold_semantic.dim_geography g ON g.geography_key=f.geography_key\n JOIN iceberg.gold_semantic.dim_commodity c ON c.commodity_key=f.commodity_key\n WHERE p.period_type='YEAR' AND p.calendar_year BETWEEN 2018 AND 2023\n   AND g.geography_level='PROVINCE' AND g.geography_version='as_published'\n   AND f.coverage_code='ALL_PRODUCERS' AND f.record_status_code='FINAL'\n   AND coalesce(f.production_tonnes_conflict,false)=false\n   AND f.production_tonnes IS NOT NULL AND c.commodity_code='COFFEE'\n), panel AS (\n SELECT geography_key FROM raw GROUP BY 1 HAVING count(DISTINCT year)=6\n), b AS (\n SELECT r.* FROM raw r JOIN panel q ON r.geography_key=q.geography_key\n), map(province,code) AS (\n VALUES ('Bình Phước','binh_phuoc'),('Bình Thuận','binh_thuan'),('Gia Lai','gia_lai'),('Khánh Hòa','khanh_hoa'),('Kon Tum','kon_tum'),('Nghệ An','nghe_an'),('Phú Yên','phu_yen'),('Quảng Trị','quang_tri'),('Sơn La','son_la'),('Điện Biên','dien_bien'),('Đắk Lắk','dak_lak'),('Đắk Nông','dak_nong'),('Đồng Nai','dong_nai'),('Lâm Đồng','lam_dong')\n), weather AS (\n SELECT p.calendar_year year, l.weather_location_code code, avg(w.temperature_avg_c) temp, sum(w.precipitation_mm) rain\n FROM iceberg.gold_semantic.weather_daily_canonical w\n JOIN iceberg.gold_semantic.dim_period p ON p.period_key=w.period_key\n JOIN iceberg.gold_semantic.dim_weather_location l ON l.weather_location_key=w.weather_location_key\n WHERE p.period_type='DAY' AND p.calendar_year BETWEEN 2000 AND 2023\n GROUP BY 1,2\n), stats AS (\n SELECT code, avg(temp) mt, stddev_samp(temp) st, avg(rain) mr, stddev_samp(rain) sr FROM weather GROUP BY code\n), joined AS (\n SELECT b.*, w.temp, w.rain, s.mt, (w.temp-s.mt)/nullif(s.st,0) ztemp, (w.rain-s.mr)/nullif(s.sr,0) zrain\n FROM b JOIN map m ON b.province=m.province JOIN weather w ON w.code=m.code AND w.year=b.year JOIN stats s ON s.code=m.code\n)\n\n, prod23 AS (SELECT sum(CASE WHEN year=2023 THEN production END) total_2023 FROM joined)\nSELECT j.province AS \"Tỉnh\",\n CASE WHEN j.province IN ('Đắk Lắk','Đắk Nông','Gia Lai') THEN 'Đầu tàu (Top 3)' ELSE 'Các tỉnh còn lại' END AS \"Nhóm\",\n CAST(round(100.0*max(CASE WHEN j.year=2023 THEN j.production END)/nullif(max(p23.total_2023),0),2) AS DOUBLE) AS \"Tỷ trọng SL 2023 (%)\",\n CAST(round(max(j.mt),2) AS DOUBLE) AS \"TB lịch sử (°C)\",\n CAST(round(max(j.ztemp),2) AS DOUBLE) AS \"Lệch cao nhất (SD)\",\n coalesce(nullif(array_join(array_agg(CASE WHEN j.ztemp>=1 THEN CAST(j.year AS varchar) || ' (+' || CAST(CAST(j.ztemp AS decimal(10,2)) AS varchar) || ' SD)' END ORDER BY j.year), ', '), ''), 'Không có') AS \"Năm nóng bất thường (≥ +1 SD)\"\nFROM joined j CROSS JOIN prod23 p23\nGROUP BY j.province\nORDER BY max(CASE WHEN j.year=2023 THEN j.production END) DESC"
+          }
+        ],
+        "lib/type": "mbql/query",
+        "database": 2
+      },
+      "visualization_settings": {},
+      "parameters": [],
+      "collection_id": 6
+    }
+  ]
+}

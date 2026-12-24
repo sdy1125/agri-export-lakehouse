@@ -1,0 +1,23 @@
+{
+  "live_export": {
+    "batch": "gold-87633c89f119ddfbe3342110",
+    "rows": 9262,
+    "profiles": 149
+  },
+  "baseline_vs_refactored_equal": true,
+  "hashes": {
+    "profiles": "d5b8b9fadcd12f1f78654510639ff85d3bc931d191401ba42e2159bac0101be8",
+    "audit": "032e1214305af40f1645cc4bcefe79567e592c2327e3df8262ad19ef71c508d6",
+    "selection": "22e7d4e25b3f9413bb42ba74ac840b5ccf4fb2c8d4be1d3733b03dec58d929b8",
+    "silhouette": "1c8dd6e2e67e27a67f5648fb9e315f046840881db4d599a24ebd53d470bee9cf",
+    "centroids": "02cadbefaa3fa083ae5346fd0e6ae5de216f450a59dfaf77850a57da6f23d6fe",
+    "context": "72bfdf58ac7f6663bd578d9889dec2894b8d64bd4bb347c5b4b11f3ed594d61d",
+    "matrix": "37e8982b88e994687ca2e8e30bbaea0800246e360c09d3798d363b54a8f8df9d",
+    "cards": "29f2d0970e7ea30fb8a9c7ee7685681962b5b08624a8cb6a0ed686c40c3f1e34",
+    "selected_k": 3,
+    "eligible_profiles": 149,
+    "input_rows": 9262
+  },
+  "gold_business_source_ast_identical": true,
+  "dag_graph_and_request_equal": true
+}

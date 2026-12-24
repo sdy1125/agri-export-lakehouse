@@ -1,0 +1,392 @@
+{
+  "exported_at": "2026-12-24",
+  "source": "http://localhost:3001",
+  "dashboard": {
+    "id": 15,
+    "name": "Hồ sơ nguồn cung nông sản toàn cầu",
+    "description": "tlcn:global_supply_archetypes:v1",
+    "parameters": [
+      {
+        "slug": "commodity",
+        "values_query_type": "list",
+        "default": [
+          "Cà phê"
+        ],
+        "name": "Mặt hàng",
+        "isMultiSelect": false,
+        "type": "category",
+        "values_source_type": "static-list",
+        "id": "commodity",
+        "values_source_config": {
+          "values": [
+            [
+              "Cà phê"
+            ],
+            [
+              "Hồ tiêu"
+            ],
+            [
+              "Cao su"
+            ]
+          ]
+        },
+        "required": true
+      }
+    ],
+    "tabs": [],
+    "collection_id": 9
+  },
+  "dashcards": [
+    {
+      "id": 347,
+      "card_id": 201,
+      "row": 5,
+      "col": 0,
+      "size_x": 12,
+      "size_y": 7,
+      "dashboard_tab_id": null,
+      "parameter_mappings": [
+        {
+          "parameter_id": "commodity",
+          "card_id": 201,
+          "target": [
+            "variable",
+            [
+              "template-tag",
+              "commodity"
+            ]
+          ]
+        }
+      ],
+      "visualization_settings": {
+        "card.description": "Diện tích và năng suất là các trục mô tả; kích thước bong bóng thể hiện tỷ trọng trong sản lượng toàn cầu của mặt hàng."
+      }
+    },
+    {
+      "id": 348,
+      "card_id": 202,
+      "row": 5,
+      "col": 12,
+      "size_x": 12,
+      "size_y": 7,
+      "dashboard_tab_id": null,
+      "parameter_mappings": [
+        {
+          "parameter_id": "commodity",
+          "card_id": 202,
+          "target": [
+            "variable",
+            [
+              "template-tag",
+              "commodity"
+            ]
+          ]
+        }
+      ],
+      "visualization_settings": {
+        "card.description": "Độ biến động là độ lệch chuẩn tăng trưởng log hằng năm, không phải xác suất hoặc tỷ lệ thiệt hại."
+      }
+    },
+    {
+      "id": 349,
+      "card_id": 203,
+      "row": 12,
+      "col": 0,
+      "size_x": 24,
+      "size_y": 8,
+      "dashboard_tab_id": null,
+      "parameter_mappings": [
+        {
+          "parameter_id": "commodity",
+          "card_id": 203,
+          "target": [
+            "variable",
+            [
+              "template-tag",
+              "commodity"
+            ]
+          ]
+        }
+      ],
+      "visualization_settings": {
+        "card.description": "Trung vị của tập quốc gia sau lọc mặt hàng; không phải centroid KMeans toàn cục."
+      }
+    },
+    {
+      "id": 350,
+      "card_id": 204,
+      "row": 20,
+      "col": 0,
+      "size_x": 24,
+      "size_y": 6,
+      "dashboard_tab_id": null,
+      "parameter_mappings": [
+        {
+          "parameter_id": "commodity",
+          "card_id": 204,
+          "target": [
+            "variable",
+            [
+              "template-tag",
+              "commodity"
+            ]
+          ]
+        }
+      ],
+      "visualization_settings": {
+        "card.description": ""
+      }
+    },
+    {
+      "id": 352,
+      "card_id": null,
+      "row": 0,
+      "col": 0,
+      "size_x": 24,
+      "size_y": 5,
+      "dashboard_tab_id": null,
+      "parameter_mappings": [],
+      "visualization_settings": {
+        "text": "**Hồ sơ lịch sử 2015–2024**\n\n**Cà phê Việt Nam:** thuộc nhóm có trung vị mở rộng. Sản lượng tăng bình quân 3,70%/năm; diện tích 1,49% và năng suất 2,18%/năm.\n\n**Hồ tiêu Việt Nam:** thuộc nhóm có trung vị mở rộng. Sản lượng tăng bình quân 4,48%/năm; diện tích 4,24% và năng suất 0,22%/năm.\n\n**Cao su Việt Nam:** thuộc nhóm phổ biến. Sản lượng riêng Việt Nam tăng 3,05%/năm; tên nhóm không có nghĩa mọi thành viên đều tăng trưởng thấp.",
+        "virtual_card": {
+          "display": "text",
+          "name": "Kết luận nhanh",
+          "dataset_query": {},
+          "visualization_settings": {}
+        }
+      }
+    }
+  ],
+  "cards": [
+    {
+      "id": 201,
+      "name": "Nguồn tăng trưởng theo quốc gia",
+      "description": "tlcn:global_supply_archetypes:v1\nDiện tích và năng suất là các trục mô tả; kích thước bong bóng thể hiện tỷ trọng trong sản lượng toàn cầu của mặt hàng.",
+      "display": "scatter",
+      "dataset_query": {
+        "stages": [
+          {
+            "template-tags": [
+              {
+                "required": true,
+                "id": "commodity",
+                "name": "commodity",
+                "display-name": "Mặt hàng",
+                "type": "text",
+                "default": "Cà phê"
+              }
+            ],
+            "lib/type": "mbql.stage/native",
+            "native": "SELECT \"Mặt hàng\", \"Quốc gia\", \"Hồ sơ nguồn cung\", \"Nhóm hiển thị\", \"Nhận xét quốc gia\", \"Độ nhất quán các measure\", \"Trung vị nhóm\", \"Biến động tăng trưởng năng suất\", \"Thay đổi tỷ trọng sản lượng (điểm phần trăm)\", \"Bằng chứng nhãn\", \"Tăng trưởng sản lượng (%/năm)\", \"Tăng trưởng diện tích (%/năm)\", \"Tăng trưởng năng suất (%/năm)\", \"Tỷ trọng trong sản lượng toàn cầu (%)\", \"Độ biến động tăng trưởng sản lượng hằng năm\", \"Cách đọc biến động\", \"Sản lượng năm cuối (tấn)\" FROM iceberg.ml_reporting.kmeans_ea1c3025563c77850c6cff7a WHERE \"Mặt hàng\" = {{commodity}} AND run_id = 'gold-4b2f4f3971a9e3d74f5d2646--a88a4f60606456ba84f34b910571996e3b024e255ad586c80f7f807da63cf4f1--64a4110991080c288e55a158831f742876262d7e3a3e4d113709bb2740d13f21--590fbe8813dd5cbd071eed5c428a6f5bfdea2ce09ce6f87331b5514eb5714557'"
+          }
+        ],
+        "lib/type": "mbql/query",
+        "database": 2
+      },
+      "visualization_settings": {
+        "graph.dimensions": [
+          "Tăng trưởng diện tích (%/năm)",
+          "Nhóm hiển thị"
+        ],
+        "scatter.bubble": "Tỷ trọng trong sản lượng toàn cầu (%)",
+        "graph.tooltip_columns": [
+          "[\"name\",\"Mặt hàng\"]",
+          "[\"name\",\"Quốc gia\"]",
+          "[\"name\",\"Hồ sơ nguồn cung\"]",
+          "[\"name\",\"Nhóm hiển thị\"]",
+          "[\"name\",\"Nhận xét quốc gia\"]",
+          "[\"name\",\"Độ nhất quán các measure\"]",
+          "[\"name\",\"Biến động tăng trưởng năng suất\"]",
+          "[\"name\",\"Thay đổi tỷ trọng sản lượng (điểm phần trăm)\"]",
+          "[\"name\",\"Tăng trưởng sản lượng (%/năm)\"]",
+          "[\"name\",\"Tăng trưởng diện tích (%/năm)\"]",
+          "[\"name\",\"Tăng trưởng năng suất (%/năm)\"]",
+          "[\"name\",\"Tỷ trọng trong sản lượng toàn cầu (%)\"]",
+          "[\"name\",\"Độ biến động tăng trưởng sản lượng hằng năm\"]",
+          "[\"name\",\"Sản lượng năm cuối (tấn)\"]"
+        ],
+        "series_settings": {
+          "★ Việt Nam": {
+            "title": " Việt Nam"
+          }
+        },
+        "graph.x_axis.scale": "linear",
+        "graph.metrics": [
+          "Tăng trưởng năng suất (%/năm)"
+        ]
+      },
+      "parameters": [
+        {
+          "id": "commodity",
+          "type": "string/=",
+          "target": [
+            "variable",
+            [
+              "template-tag",
+              "commodity"
+            ]
+          ],
+          "name": "Mặt hàng",
+          "slug": "commodity",
+          "default": "Cà phê",
+          "required": true,
+          "isMultiSelect": false
+        }
+      ],
+      "collection_id": 9
+    },
+    {
+      "id": 202,
+      "name": "Quy mô và biến động nguồn cung",
+      "description": "tlcn:global_supply_archetypes:v1\nĐộ biến động là độ lệch chuẩn tăng trưởng log hằng năm, không phải xác suất hoặc tỷ lệ thiệt hại.",
+      "display": "scatter",
+      "dataset_query": {
+        "stages": [
+          {
+            "template-tags": [
+              {
+                "required": true,
+                "id": "commodity",
+                "name": "commodity",
+                "display-name": "Mặt hàng",
+                "type": "text",
+                "default": "Cà phê"
+              }
+            ],
+            "lib/type": "mbql.stage/native",
+            "native": "SELECT \"Mặt hàng\", \"Quốc gia\", \"Hồ sơ nguồn cung\", \"Nhóm hiển thị\", \"Nhận xét quốc gia\", \"Độ nhất quán các measure\", \"Trung vị nhóm\", \"Biến động tăng trưởng năng suất\", \"Thay đổi tỷ trọng sản lượng (điểm phần trăm)\", \"Bằng chứng nhãn\", \"Tăng trưởng sản lượng (%/năm)\", \"Tăng trưởng diện tích (%/năm)\", \"Tăng trưởng năng suất (%/năm)\", \"Tỷ trọng trong sản lượng toàn cầu (%)\", \"Độ biến động tăng trưởng sản lượng hằng năm\", \"Cách đọc biến động\", \"Sản lượng năm cuối (tấn)\" FROM iceberg.ml_reporting.kmeans_ea1c3025563c77850c6cff7a WHERE \"Mặt hàng\" = {{commodity}} AND run_id = 'gold-4b2f4f3971a9e3d74f5d2646--a88a4f60606456ba84f34b910571996e3b024e255ad586c80f7f807da63cf4f1--64a4110991080c288e55a158831f742876262d7e3a3e4d113709bb2740d13f21--590fbe8813dd5cbd071eed5c428a6f5bfdea2ce09ce6f87331b5514eb5714557'"
+          }
+        ],
+        "lib/type": "mbql/query",
+        "database": 2
+      },
+      "visualization_settings": {
+        "graph.dimensions": [
+          "Tỷ trọng trong sản lượng toàn cầu (%)",
+          "Nhóm hiển thị"
+        ],
+        "scatter.bubble": "Sản lượng năm cuối (tấn)",
+        "graph.tooltip_columns": [
+          "[\"name\",\"Mặt hàng\"]",
+          "[\"name\",\"Quốc gia\"]",
+          "[\"name\",\"Hồ sơ nguồn cung\"]",
+          "[\"name\",\"Nhóm hiển thị\"]",
+          "[\"name\",\"Nhận xét quốc gia\"]",
+          "[\"name\",\"Độ nhất quán các measure\"]",
+          "[\"name\",\"Biến động tăng trưởng năng suất\"]",
+          "[\"name\",\"Thay đổi tỷ trọng sản lượng (điểm phần trăm)\"]",
+          "[\"name\",\"Tăng trưởng sản lượng (%/năm)\"]",
+          "[\"name\",\"Tăng trưởng diện tích (%/năm)\"]",
+          "[\"name\",\"Tăng trưởng năng suất (%/năm)\"]",
+          "[\"name\",\"Tỷ trọng trong sản lượng toàn cầu (%)\"]",
+          "[\"name\",\"Độ biến động tăng trưởng sản lượng hằng năm\"]",
+          "[\"name\",\"Sản lượng năm cuối (tấn)\"]"
+        ],
+        "series_settings": {
+          "★ Việt Nam": {
+            "title": " Việt Nam"
+          }
+        },
+        "graph.x_axis.scale": "linear",
+        "graph.metrics": [
+          "Độ biến động tăng trưởng sản lượng hằng năm"
+        ]
+      },
+      "parameters": [
+        {
+          "id": "commodity",
+          "type": "string/=",
+          "target": [
+            "variable",
+            [
+              "template-tag",
+              "commodity"
+            ]
+          ],
+          "name": "Mặt hàng",
+          "slug": "commodity",
+          "default": "Cà phê",
+          "required": true,
+          "isMultiSelect": false
+        }
+      ],
+      "collection_id": 9
+    },
+    {
+      "id": 203,
+      "name": "Trung vị hồ sơ các quốc gia thuộc nhóm trong mặt hàng đang xem",
+      "description": "tlcn:global_supply_archetypes:v1\nTrung vị của tập quốc gia sau lọc mặt hàng; không phải centroid KMeans toàn cục.",
+      "display": "bar",
+      "dataset_query": {
+        "stages": [
+          {
+            "template-tags": [
+              {
+                "required": true,
+                "id": "commodity",
+                "name": "commodity",
+                "display-name": "Mặt hàng",
+                "type": "text",
+                "default": "Cà phê"
+              }
+            ],
+            "lib/type": "mbql.stage/native",
+            "native": "SELECT \"Mặt hàng\", \"Hồ sơ nguồn cung\", \"Chỉ tiêu\", \"Tăng trưởng (%/năm)\" FROM iceberg.ml_reporting.kmeans_0a05b096d25093a961211059 WHERE \"Mặt hàng\" = {{commodity}} AND run_id = 'gold-4b2f4f3971a9e3d74f5d2646--a88a4f60606456ba84f34b910571996e3b024e255ad586c80f7f807da63cf4f1--64a4110991080c288e55a158831f742876262d7e3a3e4d113709bb2740d13f21--590fbe8813dd5cbd071eed5c428a6f5bfdea2ce09ce6f87331b5514eb5714557'"
+          }
+        ],
+        "lib/type": "mbql/query",
+        "database": 2
+      },
+      "visualization_settings": {
+        "graph.dimensions": [
+          "Hồ sơ nguồn cung",
+          "Chỉ tiêu"
+        ],
+        "stackable.stack_type": null,
+        "graph.metrics": [
+          "Tăng trưởng (%/năm)"
+        ]
+      },
+      "parameters": [],
+      "collection_id": 9
+    },
+    {
+      "id": 204,
+      "name": "Vị thế Việt Nam và quốc gia cùng hồ sơ",
+      "description": "tlcn:global_supply_archetypes:v1\n",
+      "display": "table",
+      "dataset_query": {
+        "stages": [
+          {
+            "template-tags": [
+              {
+                "required": true,
+                "id": "commodity",
+                "name": "commodity",
+                "display-name": "Mặt hàng",
+                "type": "text",
+                "default": "Cà phê"
+              }
+            ],
+            "lib/type": "mbql.stage/native",
+            "native": "SELECT \"Mặt hàng\", \"Vai trò\", \"Quốc gia\", \"Tỷ trọng sản lượng (%)\", \"Đổi tỷ trọng (điểm phần trăm)\", \"CAGR sản lượng (%/năm)\" FROM iceberg.ml_reporting.kmeans_19bb2f8f0b85d18a10f6c478 WHERE \"Mặt hàng\" = {{commodity}} AND run_id = 'gold-4b2f4f3971a9e3d74f5d2646--a88a4f60606456ba84f34b910571996e3b024e255ad586c80f7f807da63cf4f1--64a4110991080c288e55a158831f742876262d7e3a3e4d113709bb2740d13f21--590fbe8813dd5cbd071eed5c428a6f5bfdea2ce09ce6f87331b5514eb5714557'"
+          }
+        ],
+        "lib/type": "mbql/query",
+        "database": 2
+      },
+      "visualization_settings": {
+        "table.column_widths": [
+          90,
+          230,
+          150,
+          180,
+          220,
+          180
+        ]
+      },
+      "parameters": [],
+      "collection_id": 9
+    }
+  ]
+}

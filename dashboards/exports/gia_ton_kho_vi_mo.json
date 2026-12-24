@@ -1,0 +1,1067 @@
+{
+  "exported_at": "2026-12-24",
+  "source": "http://localhost:3001",
+  "dashboard": {
+    "id": 5,
+    "name": "Giá nông sản, tồn kho và bối cảnh kinh tế vĩ mô",
+    "description": "Ba tab phân tích giá, tồn kho và bối cảnh vĩ mô từ Gold đã công bố; mỗi chỉ tiêu có kỳ và đơn vị riêng.",
+    "parameters": [],
+    "tabs": [
+      {
+        "id": 4,
+        "dashboard_id": 5,
+        "name": "F03 · Giá nông sản",
+        "position": 0,
+        "entity_id": "X0sqyooKWFg2OMFG7ogm3",
+        "created_at": "2026-11-21T06:06:55.18397Z",
+        "updated_at": "2026-11-21T06:06:55.18397Z"
+      },
+      {
+        "id": 5,
+        "dashboard_id": 5,
+        "name": "F07 · Tồn kho cà phê",
+        "position": 1,
+        "entity_id": "yadmaH2B9WEuqvbPTHUB_",
+        "created_at": "2026-11-21T06:06:55.18397Z",
+        "updated_at": "2026-11-21T06:06:55.18397Z"
+      },
+      {
+        "id": 6,
+        "dashboard_id": 5,
+        "name": "F08 · Kinh tế vĩ mô",
+        "position": 2,
+        "entity_id": "CKZHC7pkHoLyqD0jdbkCX",
+        "created_at": "2026-11-21T06:06:55.18397Z",
+        "updated_at": "2026-11-21T06:06:55.18397Z"
+      }
+    ],
+    "collection_id": 5
+  },
+  "dashcards": [
+    {
+      "id": 89,
+      "card_id": 40,
+      "row": 3,
+      "col": 0,
+      "size_x": 12,
+      "size_y": 6,
+      "dashboard_tab_id": 4,
+      "parameter_mappings": [],
+      "visualization_settings": {}
+    },
+    {
+      "id": 90,
+      "card_id": 41,
+      "row": 3,
+      "col": 12,
+      "size_x": 12,
+      "size_y": 6,
+      "dashboard_tab_id": 4,
+      "parameter_mappings": [],
+      "visualization_settings": {}
+    },
+    {
+      "id": 91,
+      "card_id": 42,
+      "row": 9,
+      "col": 0,
+      "size_x": 12,
+      "size_y": 6,
+      "dashboard_tab_id": 4,
+      "parameter_mappings": [],
+      "visualization_settings": {}
+    },
+    {
+      "id": 92,
+      "card_id": 50,
+      "row": 1,
+      "col": 0,
+      "size_x": 8,
+      "size_y": 2,
+      "dashboard_tab_id": 4,
+      "parameter_mappings": [],
+      "visualization_settings": {}
+    },
+    {
+      "id": 93,
+      "card_id": 51,
+      "row": 1,
+      "col": 8,
+      "size_x": 8,
+      "size_y": 2,
+      "dashboard_tab_id": 4,
+      "parameter_mappings": [],
+      "visualization_settings": {}
+    },
+    {
+      "id": 94,
+      "card_id": 52,
+      "row": 1,
+      "col": 16,
+      "size_x": 8,
+      "size_y": 2,
+      "dashboard_tab_id": 4,
+      "parameter_mappings": [],
+      "visualization_settings": {}
+    },
+    {
+      "id": 95,
+      "card_id": 53,
+      "row": 9,
+      "col": 12,
+      "size_x": 12,
+      "size_y": 6,
+      "dashboard_tab_id": 4,
+      "parameter_mappings": [],
+      "visualization_settings": {}
+    },
+    {
+      "id": 96,
+      "card_id": 43,
+      "row": 3,
+      "col": 0,
+      "size_x": 12,
+      "size_y": 7,
+      "dashboard_tab_id": 5,
+      "parameter_mappings": [],
+      "visualization_settings": {}
+    },
+    {
+      "id": 97,
+      "card_id": 44,
+      "row": 3,
+      "col": 12,
+      "size_x": 12,
+      "size_y": 7,
+      "dashboard_tab_id": 5,
+      "parameter_mappings": [],
+      "visualization_settings": {}
+    },
+    {
+      "id": 98,
+      "card_id": 45,
+      "row": 18,
+      "col": 0,
+      "size_x": 24,
+      "size_y": 4,
+      "dashboard_tab_id": 5,
+      "parameter_mappings": [],
+      "visualization_settings": {}
+    },
+    {
+      "id": 99,
+      "card_id": 54,
+      "row": 1,
+      "col": 0,
+      "size_x": 8,
+      "size_y": 2,
+      "dashboard_tab_id": 5,
+      "parameter_mappings": [],
+      "visualization_settings": {}
+    },
+    {
+      "id": 100,
+      "card_id": 55,
+      "row": 1,
+      "col": 8,
+      "size_x": 8,
+      "size_y": 2,
+      "dashboard_tab_id": 5,
+      "parameter_mappings": [],
+      "visualization_settings": {}
+    },
+    {
+      "id": 101,
+      "card_id": 56,
+      "row": 1,
+      "col": 16,
+      "size_x": 8,
+      "size_y": 2,
+      "dashboard_tab_id": 5,
+      "parameter_mappings": [],
+      "visualization_settings": {}
+    },
+    {
+      "id": 102,
+      "card_id": 46,
+      "row": 3,
+      "col": 0,
+      "size_x": 24,
+      "size_y": 8,
+      "dashboard_tab_id": 6,
+      "parameter_mappings": [],
+      "visualization_settings": {}
+    },
+    {
+      "id": 103,
+      "card_id": 47,
+      "row": 11,
+      "col": 0,
+      "size_x": 24,
+      "size_y": 9,
+      "dashboard_tab_id": 6,
+      "parameter_mappings": [],
+      "visualization_settings": {}
+    },
+    {
+      "id": 104,
+      "card_id": 48,
+      "row": 20,
+      "col": 0,
+      "size_x": 12,
+      "size_y": 5,
+      "dashboard_tab_id": 6,
+      "parameter_mappings": [],
+      "visualization_settings": {}
+    },
+    {
+      "id": 105,
+      "card_id": 49,
+      "row": 20,
+      "col": 12,
+      "size_x": 12,
+      "size_y": 5,
+      "dashboard_tab_id": 6,
+      "parameter_mappings": [],
+      "visualization_settings": {}
+    },
+    {
+      "id": 106,
+      "card_id": 57,
+      "row": 1,
+      "col": 0,
+      "size_x": 8,
+      "size_y": 2,
+      "dashboard_tab_id": 6,
+      "parameter_mappings": [],
+      "visualization_settings": {}
+    },
+    {
+      "id": 107,
+      "card_id": 58,
+      "row": 1,
+      "col": 8,
+      "size_x": 8,
+      "size_y": 2,
+      "dashboard_tab_id": 6,
+      "parameter_mappings": [],
+      "visualization_settings": {}
+    },
+    {
+      "id": 108,
+      "card_id": 59,
+      "row": 1,
+      "col": 16,
+      "size_x": 8,
+      "size_y": 2,
+      "dashboard_tab_id": 6,
+      "parameter_mappings": [],
+      "visualization_settings": {}
+    },
+    {
+      "id": 109,
+      "card_id": 60,
+      "row": 25,
+      "col": 0,
+      "size_x": 24,
+      "size_y": 4,
+      "dashboard_tab_id": 6,
+      "parameter_mappings": [],
+      "visualization_settings": {}
+    },
+    {
+      "id": 326,
+      "card_id": null,
+      "row": 0,
+      "col": 0,
+      "size_x": 24,
+      "size_y": 1,
+      "dashboard_tab_id": 4,
+      "parameter_mappings": [],
+      "visualization_settings": {
+        "virtual_card": {
+          "display": "text"
+        },
+        "text": "**Giá cà phê và cao su biến động thế nào?** So sánh năm đầy đủ 2025 với 2024; mỗi chuỗi có đủ 12 tháng."
+      }
+    },
+    {
+      "id": 328,
+      "card_id": null,
+      "row": 0,
+      "col": 0,
+      "size_x": 24,
+      "size_y": 1,
+      "dashboard_tab_id": 5,
+      "parameter_mappings": [],
+      "visualization_settings": {
+        "virtual_card": {
+          "display": "text"
+        },
+        "text": "**Tồn kho Việt Nam thay đổi thế nào?** ACTUAL mới nhất 2023/2024; so với 2022/2023. Tồn kho là số dư cuối vụ."
+      }
+    },
+    {
+      "id": 331,
+      "card_id": null,
+      "row": 0,
+      "col": 0,
+      "size_x": 24,
+      "size_y": 1,
+      "dashboard_tab_id": 6,
+      "parameter_mappings": [],
+      "visualization_settings": {
+        "virtual_card": {
+          "display": "text"
+        },
+        "text": "**Bối cảnh kinh tế Việt Nam thay đổi ra sao?** Giai đoạn 2015–2025; KPI dùng năm gần nhất riêng từng chỉ tiêu."
+      }
+    },
+    {
+      "id": 336,
+      "card_id": 195,
+      "row": 17,
+      "col": 0,
+      "size_x": 12,
+      "size_y": 7,
+      "dashboard_tab_id": 4,
+      "parameter_mappings": [],
+      "visualization_settings": {}
+    },
+    {
+      "id": 337,
+      "card_id": 196,
+      "row": 17,
+      "col": 12,
+      "size_x": 12,
+      "size_y": 7,
+      "dashboard_tab_id": 4,
+      "parameter_mappings": [],
+      "visualization_settings": {}
+    },
+    {
+      "id": 338,
+      "card_id": 197,
+      "row": 24,
+      "col": 0,
+      "size_x": 24,
+      "size_y": 7,
+      "dashboard_tab_id": 4,
+      "parameter_mappings": [],
+      "visualization_settings": {}
+    },
+    {
+      "id": 339,
+      "card_id": 198,
+      "row": 10,
+      "col": 0,
+      "size_x": 24,
+      "size_y": 6,
+      "dashboard_tab_id": 5,
+      "parameter_mappings": [],
+      "visualization_settings": {}
+    },
+    {
+      "id": 340,
+      "card_id": 199,
+      "row": 31,
+      "col": 0,
+      "size_x": 24,
+      "size_y": 7,
+      "dashboard_tab_id": 6,
+      "parameter_mappings": [],
+      "visualization_settings": {}
+    },
+    {
+      "id": 341,
+      "card_id": null,
+      "row": 15,
+      "col": 0,
+      "size_x": 24,
+      "size_y": 2,
+      "dashboard_tab_id": 4,
+      "parameter_mappings": [],
+      "visualization_settings": {
+        "virtual_card": {
+          "display": "text"
+        },
+        "text": "**Đọc sâu:** so sánh biến động tương đối bằng chỉ số, không đổi đơn vị tiền tệ. Trong 2023–2025, Cà phê Robusta có độ biến động tháng lớn nhất trong bốn chuỗi (7.95% log-change; 36 kỳ)."
+      }
+    },
+    {
+      "id": 343,
+      "card_id": null,
+      "row": 16,
+      "col": 0,
+      "size_x": 24,
+      "size_y": 2,
+      "dashboard_tab_id": 5,
+      "parameter_mappings": [],
+      "visualization_settings": {
+        "virtual_card": {
+          "display": "text"
+        },
+        "text": "**Phát hiện:** tồn kho ACTUAL Việt Nam vụ 2023/2024 thay đổi +57,000 tấn so với vụ trước. Biểu đồ giúp nhận diện năm tích lũy/giảm số dư; "
+      }
+    },
+    {
+      "id": 344,
+      "card_id": null,
+      "row": 29,
+      "col": 0,
+      "size_x": 24,
+      "size_y": 2,
+      "dashboard_tab_id": 6,
+      "parameter_mappings": [],
+      "visualization_settings": {
+        "virtual_card": {
+          "display": "text"
+        },
+        "text": "**Đối chiếu cùng kỳ:** tổng hợp giá tháng thành bình quân năm có đủ 12 tháng trước khi đặt cạnh tỷ giá năm."
+      }
+    },
+    {
+      "id": 345,
+      "card_id": null,
+      "row": 38,
+      "col": 0,
+      "size_x": 24,
+      "size_y": 3,
+      "dashboard_tab_id": 6,
+      "parameter_mappings": [],
+      "visualization_settings": {
+        "virtual_card": {
+          "display": "text"
+        },
+        "text": "**Năm 2024:** Lâm Đồng · VND/kg +90.40%; Robusta thế giới · USD/kg +67.99%; Tỷ giá bình quân VND/USD +1.59%; Đắk Lắk · VND/kg +89.73%. "
+      }
+    }
+  ],
+  "cards": [
+    {
+      "id": 40,
+      "name": "Giá thế giới · 2015–2025",
+      "description": "",
+      "display": "line",
+      "dataset_query": {
+        "stages": [
+          {
+            "lib/type": "mbql.stage/native",
+            "native": "SELECT p.period_start_date AS \"Tháng\",\n        CASE s.series_code WHEN 'PINK:coffee_arabica_price:MONTH:USD/KG' THEN 'Cà phê Arabica' WHEN 'PINK:coffee_robusta_price:MONTH:USD/KG' THEN 'Cà phê Robusta' WHEN 'PINK:rubber_rss3_price:MONTH:USD/KG' THEN 'Cao su RSS3' WHEN 'PINK:rubber_tsr20_price:MONTH:USD/KG' THEN 'Cao su TSR20' END AS \"Chuỗi giá\", CAST(f.price_amount_native AS DOUBLE) AS \"Giá (USD/kg)\"\n        FROM iceberg.gold_semantic.fact_price f\nJOIN iceberg.gold_semantic.dim_price_series s ON f.price_series_key=s.price_series_key\nJOIN iceberg.gold_semantic.dim_period p ON f.period_key=p.period_key WHERE f.is_canonical AND p.period_type='MONTH'\nAND s.series_code IN ('PINK:coffee_arabica_price:MONTH:USD/KG','PINK:coffee_robusta_price:MONTH:USD/KG','PINK:rubber_rss3_price:MONTH:USD/KG','PINK:rubber_tsr20_price:MONTH:USD/KG') AND s.native_unit_code='USD/kg'\nAND s.native_currency_code='USD' AND f.price_amount_native IS NOT NULL AND p.calendar_year BETWEEN 2015 AND 2025\n        ORDER BY 1,2"
+          }
+        ],
+        "lib/type": "mbql/query",
+        "database": 2
+      },
+      "visualization_settings": {
+        "graph.dimensions": [
+          "Tháng",
+          "Chuỗi giá"
+        ],
+        "graph.show_values": false,
+        "graph.show_goal": false,
+        "graph.metrics": [
+          "Giá (USD/kg)"
+        ]
+      },
+      "parameters": [],
+      "collection_id": 5
+    },
+    {
+      "id": 41,
+      "name": "Giá cà phê nội địa · VND/kg",
+      "description": "",
+      "display": "line",
+      "dataset_query": {
+        "stages": [
+          {
+            "lib/type": "mbql.stage/native",
+            "native": "SELECT p.period_start_date AS \"Tháng\",\n        COALESCE(g.geography_name,s.series_code) AS \"Địa phương\",\n        CAST(f.price_amount_native AS DOUBLE) AS \"Giá (VND/kg)\"\n        FROM iceberg.gold_semantic.fact_price f\nJOIN iceberg.gold_semantic.dim_price_series s ON f.price_series_key=s.price_series_key\nJOIN iceberg.gold_semantic.dim_period p ON f.period_key=p.period_key LEFT JOIN iceberg.gold_semantic.dim_geography g ON f.geography_key=g.geography_key\n        WHERE f.is_canonical AND s.price_type='LOCAL' AND s.native_currency_code='VND'\n        AND s.native_unit_code IN ('Đồng/kg','VND/kg') AND s.canonical_unit_code='VND/kg' AND s.frequency_code='MONTH' AND p.period_type='MONTH'\n        AND p.calendar_year BETWEEN 2015 AND 2025 AND f.price_amount_native IS NOT NULL\n        ORDER BY 1,2"
+          }
+        ],
+        "lib/type": "mbql/query",
+        "database": 2
+      },
+      "visualization_settings": {
+        "graph.dimensions": [
+          "Tháng",
+          "Địa phương"
+        ],
+        "graph.show_values": false,
+        "graph.show_goal": false,
+        "graph.metrics": [
+          "Giá (VND/kg)"
+        ]
+      },
+      "parameters": [],
+      "collection_id": 5
+    },
+    {
+      "id": 42,
+      "name": "Robusta · thay đổi so với tháng trước",
+      "description": "",
+      "display": "bar",
+      "dataset_query": {
+        "stages": [
+          {
+            "lib/type": "mbql.stage/native",
+            "native": "WITH prices AS (\n        SELECT p.period_start_date AS month,CAST(f.price_amount_native AS DOUBLE) AS price,\n         LAG(p.period_start_date) OVER(ORDER BY p.period_start_date) AS previous_month,\n         LAG(CAST(f.price_amount_native AS DOUBLE)) OVER(ORDER BY p.period_start_date) AS previous_price\n         FROM iceberg.gold_semantic.fact_price f\nJOIN iceberg.gold_semantic.dim_price_series s ON f.price_series_key=s.price_series_key\nJOIN iceberg.gold_semantic.dim_period p ON f.period_key=p.period_key WHERE f.is_canonical AND p.period_type='MONTH'\nAND s.series_code IN ('PINK:coffee_arabica_price:MONTH:USD/KG','PINK:coffee_robusta_price:MONTH:USD/KG','PINK:rubber_rss3_price:MONTH:USD/KG','PINK:rubber_tsr20_price:MONTH:USD/KG') AND s.native_unit_code='USD/kg'\nAND s.native_currency_code='USD' AND f.price_amount_native IS NOT NULL AND s.series_code='PINK:coffee_robusta_price:MONTH:USD/KG')\n        SELECT month AS \"Tháng\",CASE WHEN date_diff('month',previous_month,month)=1 AND previous_price>0\n        THEN 100*(price/previous_price-1) END AS \"Thay đổi (%)\"\n        FROM prices WHERE month BETWEEN DATE '2023-01-01' AND DATE '2025-12-01' ORDER BY 1"
+          }
+        ],
+        "lib/type": "mbql/query",
+        "database": 2
+      },
+      "visualization_settings": {
+        "graph.dimensions": [
+          "Tháng"
+        ],
+        "graph.show_values": false,
+        "graph.show_goal": false,
+        "graph.metrics": [
+          "Thay đổi (%)"
+        ]
+      },
+      "parameters": [],
+      "collection_id": 5
+    },
+    {
+      "id": 43,
+      "name": "Việt Nam · tồn kho thực tế cuối niên vụ",
+      "description": "",
+      "display": "bar",
+      "dataset_query": {
+        "stages": [
+          {
+            "lib/type": "mbql.stage/native",
+            "native": "SELECT p.crop_year_label AS \"Niên vụ\",\n        CAST(f.ending_stock_tonnes AS DOUBLE) AS \"Tồn kho (tấn)\" FROM iceberg.gold_semantic.fact_coffee_stock f\nJOIN iceberg.gold_semantic.dim_country c ON f.country_key=c.country_key\nJOIN iceberg.gold_semantic.dim_period p ON f.period_key=p.period_key\n        WHERE f.is_canonical AND c.m49_code='704' AND p.period_type='CROP_YEAR'\n        AND f.scenario_code='ACTUAL' ORDER BY 1"
+          }
+        ],
+        "lib/type": "mbql/query",
+        "database": 2
+      },
+      "visualization_settings": {
+        "graph.dimensions": [
+          "Niên vụ"
+        ],
+        "graph.show_values": false,
+        "graph.show_goal": false,
+        "graph.metrics": [
+          "Tồn kho (tấn)"
+        ]
+      },
+      "parameters": [],
+      "collection_id": 5
+    },
+    {
+      "id": 44,
+      "name": "Dự báo từ nguồn · 2025/2026",
+      "description": "FORECAST của dữ liệu nguồn, không phải mô hình của nhóm. Không đại diện tồn kho toàn thế giới.",
+      "display": "row",
+      "dataset_query": {
+        "stages": [
+          {
+            "lib/type": "mbql.stage/native",
+            "native": "SELECT c.country_name AS \"Quốc gia\",\n        CAST(f.ending_stock_tonnes AS DOUBLE) AS \"Tồn kho dự báo (tấn)\" FROM iceberg.gold_semantic.fact_coffee_stock f\nJOIN iceberg.gold_semantic.dim_country c ON f.country_key=c.country_key\nJOIN iceberg.gold_semantic.dim_period p ON f.period_key=p.period_key\n        WHERE f.is_canonical AND f.scenario_code='FORECAST' AND p.period_type='CROP_YEAR'\n        AND p.crop_year_label='2025/2026' ORDER BY 2 DESC"
+          }
+        ],
+        "lib/type": "mbql/query",
+        "database": 2
+      },
+      "visualization_settings": {
+        "graph.dimensions": [
+          "Quốc gia"
+        ],
+        "graph.show_values": false,
+        "graph.show_goal": false,
+        "graph.metrics": [
+          "Tồn kho dự báo (tấn)"
+        ]
+      },
+      "parameters": [],
+      "collection_id": 5
+    },
+    {
+      "id": 45,
+      "name": "Chi tiết kiểm chứng · quy đổi tồn kho",
+      "description": "",
+      "display": "table",
+      "dataset_query": {
+        "stages": [
+          {
+            "lib/type": "mbql.stage/native",
+            "native": "SELECT p.crop_year_label AS \"Niên vụ\",\n        CAST(f.ending_stock_thousand_bags AS DOUBLE) AS \"Nghìn bao\",CAST(f.bag_weight_kg AS DOUBLE) AS \"kg/bao\",\n        CAST(f.ending_stock_tonnes AS DOUBLE) AS \"Tồn kho (tấn)\",\n        CAST(f.ending_stock_thousand_bags*f.bag_weight_kg AS DOUBLE) AS \"Quy đổi (tấn)\"\n        FROM iceberg.gold_semantic.fact_coffee_stock f\nJOIN iceberg.gold_semantic.dim_country c ON f.country_key=c.country_key\nJOIN iceberg.gold_semantic.dim_period p ON f.period_key=p.period_key WHERE c.m49_code='704' AND f.is_canonical AND p.period_type='CROP_YEAR'\n        AND f.scenario_code='ACTUAL' ORDER BY 1 DESC"
+          }
+        ],
+        "lib/type": "mbql/query",
+        "database": 2
+      },
+      "visualization_settings": {},
+      "parameters": [],
+      "collection_id": 5
+    },
+    {
+      "id": 46,
+      "name": "GDP danh nghĩa · tỷ USD",
+      "description": "",
+      "display": "line",
+      "dataset_query": {
+        "stages": [
+          {
+            "lib/type": "mbql.stage/native",
+            "native": "SELECT CAST(p.calendar_year AS VARCHAR) AS \"Năm\",\n         CAST(f.indicator_value AS DOUBLE)/1000000000.0 AS \"GDP (tỷ USD)\" FROM iceberg.gold_semantic.fact_macro_indicator f\nJOIN iceberg.gold_semantic.dim_country c ON f.country_key=c.country_key\nJOIN iceberg.gold_semantic.dim_period p ON f.period_key=p.period_key\nJOIN iceberg.gold_semantic.dim_macro_indicator i ON f.macro_indicator_key=i.macro_indicator_key\n         WHERE c.m49_code='704' AND p.period_type='YEAR' AND f.is_canonical\n         AND i.indicator_code='NY.GDP.MKTP.CD' AND p.calendar_year BETWEEN 2015 AND 2025\n         AND f.indicator_value IS NOT NULL ORDER BY p.calendar_year"
+          }
+        ],
+        "lib/type": "mbql/query",
+        "database": 2
+      },
+      "visualization_settings": {
+        "graph.dimensions": [
+          "Năm"
+        ],
+        "graph.show_values": false,
+        "graph.show_goal": false,
+        "graph.metrics": [
+          "GDP (tỷ USD)"
+        ]
+      },
+      "parameters": [],
+      "collection_id": 5
+    },
+    {
+      "id": 47,
+      "name": "Tăng trưởng GDP thực · %",
+      "description": "",
+      "display": "line",
+      "dataset_query": {
+        "stages": [
+          {
+            "lib/type": "mbql.stage/native",
+            "native": "SELECT CAST(p.calendar_year AS VARCHAR) AS \"Năm\",\n         CAST(f.indicator_value AS DOUBLE)/1 AS \"Tăng trưởng (%)\" FROM iceberg.gold_semantic.fact_macro_indicator f\nJOIN iceberg.gold_semantic.dim_country c ON f.country_key=c.country_key\nJOIN iceberg.gold_semantic.dim_period p ON f.period_key=p.period_key\nJOIN iceberg.gold_semantic.dim_macro_indicator i ON f.macro_indicator_key=i.macro_indicator_key\n         WHERE c.m49_code='704' AND p.period_type='YEAR' AND f.is_canonical\n         AND i.indicator_code='NY.GDP.MKTP.KD.ZG' AND p.calendar_year BETWEEN 2015 AND 2025\n         AND f.indicator_value IS NOT NULL ORDER BY p.calendar_year"
+          }
+        ],
+        "lib/type": "mbql/query",
+        "database": 2
+      },
+      "visualization_settings": {
+        "graph.dimensions": [
+          "Năm"
+        ],
+        "graph.show_values": false,
+        "graph.show_goal": false,
+        "graph.metrics": [
+          "Tăng trưởng (%)"
+        ]
+      },
+      "parameters": [],
+      "collection_id": 5
+    },
+    {
+      "id": 48,
+      "name": "Lạm phát CPI · %",
+      "description": "",
+      "display": "line",
+      "dataset_query": {
+        "stages": [
+          {
+            "lib/type": "mbql.stage/native",
+            "native": "SELECT CAST(p.calendar_year AS VARCHAR) AS \"Năm\",\n         CAST(f.indicator_value AS DOUBLE)/1 AS \"Lạm phát (%)\" FROM iceberg.gold_semantic.fact_macro_indicator f\nJOIN iceberg.gold_semantic.dim_country c ON f.country_key=c.country_key\nJOIN iceberg.gold_semantic.dim_period p ON f.period_key=p.period_key\nJOIN iceberg.gold_semantic.dim_macro_indicator i ON f.macro_indicator_key=i.macro_indicator_key\n         WHERE c.m49_code='704' AND p.period_type='YEAR' AND f.is_canonical\n         AND i.indicator_code='FP.CPI.TOTL.ZG' AND p.calendar_year BETWEEN 2015 AND 2025\n         AND f.indicator_value IS NOT NULL ORDER BY p.calendar_year"
+          }
+        ],
+        "lib/type": "mbql/query",
+        "database": 2
+      },
+      "visualization_settings": {
+        "graph.dimensions": [
+          "Năm"
+        ],
+        "graph.show_values": false,
+        "graph.show_goal": false,
+        "graph.metrics": [
+          "Lạm phát (%)"
+        ]
+      },
+      "parameters": [],
+      "collection_id": 5
+    },
+    {
+      "id": 49,
+      "name": "Tỷ giá bình quân · đến 2024",
+      "description": "",
+      "display": "line",
+      "dataset_query": {
+        "stages": [
+          {
+            "lib/type": "mbql.stage/native",
+            "native": "SELECT CAST(p.calendar_year AS VARCHAR) AS \"Năm\",\n         CAST(f.indicator_value AS DOUBLE)/1 AS \"Tỷ giá (VND/USD)\" FROM iceberg.gold_semantic.fact_macro_indicator f\nJOIN iceberg.gold_semantic.dim_country c ON f.country_key=c.country_key\nJOIN iceberg.gold_semantic.dim_period p ON f.period_key=p.period_key\nJOIN iceberg.gold_semantic.dim_macro_indicator i ON f.macro_indicator_key=i.macro_indicator_key\n         WHERE c.m49_code='704' AND p.period_type='YEAR' AND f.is_canonical\n         AND i.indicator_code='PA.NUS.FCRF' AND p.calendar_year BETWEEN 2015 AND 2025\n         AND f.indicator_value IS NOT NULL ORDER BY p.calendar_year"
+          }
+        ],
+        "lib/type": "mbql/query",
+        "database": 2
+      },
+      "visualization_settings": {
+        "graph.dimensions": [
+          "Năm"
+        ],
+        "graph.show_values": false,
+        "graph.show_goal": false,
+        "graph.metrics": [
+          "Tỷ giá (VND/USD)"
+        ]
+      },
+      "parameters": [],
+      "collection_id": 5
+    },
+    {
+      "id": 50,
+      "name": "Robusta 2025 · USD/kg",
+      "description": "Bình quân 12 quan sát tháng năm 2025; giá trị gốc của nguồn Pink Sheet.",
+      "display": "scalar",
+      "dataset_query": {
+        "stages": [
+          {
+            "lib/type": "mbql.stage/native",
+            "native": "WITH annual AS (SELECT p.calendar_year AS yr,s.series_code AS code,\n        AVG(CAST(f.price_amount_native AS DOUBLE)) AS price FROM iceberg.gold_semantic.fact_price f\nJOIN iceberg.gold_semantic.dim_price_series s ON f.price_series_key=s.price_series_key\nJOIN iceberg.gold_semantic.dim_period p ON f.period_key=p.period_key\n        WHERE f.is_canonical AND p.period_type='MONTH'\nAND s.series_code IN ('PINK:coffee_arabica_price:MONTH:USD/KG','PINK:coffee_robusta_price:MONTH:USD/KG','PINK:rubber_rss3_price:MONTH:USD/KG','PINK:rubber_tsr20_price:MONTH:USD/KG') AND s.native_unit_code='USD/kg'\nAND s.native_currency_code='USD' AND f.price_amount_native IS NOT NULL AND p.calendar_year BETWEEN 2024 AND 2025 GROUP BY 1,2\n        HAVING COUNT(*)=12 AND COUNT(DISTINCT p.calendar_month)=12)\n            SELECT ROUND(price,2) AS \"Giá bình quân (USD/kg)\" FROM annual\n            WHERE yr=2025 AND code='PINK:coffee_robusta_price:MONTH:USD/KG' "
+          }
+        ],
+        "lib/type": "mbql/query",
+        "database": 2
+      },
+      "visualization_settings": {},
+      "parameters": [],
+      "collection_id": 5
+    },
+    {
+      "id": 51,
+      "name": "Arabica 2025 · USD/kg",
+      "description": "Bình quân 12 quan sát tháng năm 2025; giá trị gốc của nguồn Pink Sheet.",
+      "display": "scalar",
+      "dataset_query": {
+        "stages": [
+          {
+            "lib/type": "mbql.stage/native",
+            "native": "WITH annual AS (SELECT p.calendar_year AS yr,s.series_code AS code,\n        AVG(CAST(f.price_amount_native AS DOUBLE)) AS price FROM iceberg.gold_semantic.fact_price f\nJOIN iceberg.gold_semantic.dim_price_series s ON f.price_series_key=s.price_series_key\nJOIN iceberg.gold_semantic.dim_period p ON f.period_key=p.period_key\n        WHERE f.is_canonical AND p.period_type='MONTH'\nAND s.series_code IN ('PINK:coffee_arabica_price:MONTH:USD/KG','PINK:coffee_robusta_price:MONTH:USD/KG','PINK:rubber_rss3_price:MONTH:USD/KG','PINK:rubber_tsr20_price:MONTH:USD/KG') AND s.native_unit_code='USD/kg'\nAND s.native_currency_code='USD' AND f.price_amount_native IS NOT NULL AND p.calendar_year BETWEEN 2024 AND 2025 GROUP BY 1,2\n        HAVING COUNT(*)=12 AND COUNT(DISTINCT p.calendar_month)=12)\n            SELECT ROUND(price,2) AS \"Giá bình quân (USD/kg)\" FROM annual\n            WHERE yr=2025 AND code='PINK:coffee_arabica_price:MONTH:USD/KG' "
+          }
+        ],
+        "lib/type": "mbql/query",
+        "database": 2
+      },
+      "visualization_settings": {},
+      "parameters": [],
+      "collection_id": 5
+    },
+    {
+      "id": 52,
+      "name": "Robusta 2025/2024 · %",
+      "description": "",
+      "display": "scalar",
+      "dataset_query": {
+        "stages": [
+          {
+            "lib/type": "mbql.stage/native",
+            "native": "WITH annual AS (SELECT p.calendar_year AS yr,s.series_code AS code,\n        AVG(CAST(f.price_amount_native AS DOUBLE)) AS price FROM iceberg.gold_semantic.fact_price f\nJOIN iceberg.gold_semantic.dim_price_series s ON f.price_series_key=s.price_series_key\nJOIN iceberg.gold_semantic.dim_period p ON f.period_key=p.period_key\n        WHERE f.is_canonical AND p.period_type='MONTH'\nAND s.series_code IN ('PINK:coffee_arabica_price:MONTH:USD/KG','PINK:coffee_robusta_price:MONTH:USD/KG','PINK:rubber_rss3_price:MONTH:USD/KG','PINK:rubber_tsr20_price:MONTH:USD/KG') AND s.native_unit_code='USD/kg'\nAND s.native_currency_code='USD' AND f.price_amount_native IS NOT NULL AND p.calendar_year BETWEEN 2024 AND 2025 GROUP BY 1,2\n        HAVING COUNT(*)=12 AND COUNT(DISTINCT p.calendar_month)=12)\n        SELECT ROUND(100*(MAX(CASE WHEN yr=2025 THEN price END)/\n          NULLIF(MAX(CASE WHEN yr=2024 THEN price END),0)-1),2) AS \"Thay đổi (%)\"\n        FROM annual WHERE code='PINK:coffee_robusta_price:MONTH:USD/KG' "
+          }
+        ],
+        "lib/type": "mbql/query",
+        "database": 2
+      },
+      "visualization_settings": {},
+      "parameters": [],
+      "collection_id": 5
+    },
+    {
+      "id": 53,
+      "name": "Giá thế giới · 2024 và 2025",
+      "description": "",
+      "display": "table",
+      "dataset_query": {
+        "stages": [
+          {
+            "lib/type": "mbql.stage/native",
+            "native": "WITH annual AS (SELECT p.calendar_year AS yr,s.series_code AS code,\n        AVG(CAST(f.price_amount_native AS DOUBLE)) AS price FROM iceberg.gold_semantic.fact_price f\nJOIN iceberg.gold_semantic.dim_price_series s ON f.price_series_key=s.price_series_key\nJOIN iceberg.gold_semantic.dim_period p ON f.period_key=p.period_key\n        WHERE f.is_canonical AND p.period_type='MONTH'\nAND s.series_code IN ('PINK:coffee_arabica_price:MONTH:USD/KG','PINK:coffee_robusta_price:MONTH:USD/KG','PINK:rubber_rss3_price:MONTH:USD/KG','PINK:rubber_tsr20_price:MONTH:USD/KG') AND s.native_unit_code='USD/kg'\nAND s.native_currency_code='USD' AND f.price_amount_native IS NOT NULL AND p.calendar_year BETWEEN 2024 AND 2025 GROUP BY 1,2\n        HAVING COUNT(*)=12 AND COUNT(DISTINCT p.calendar_month)=12)\n        SELECT CASE code WHEN 'PINK:coffee_arabica_price:MONTH:USD/KG' THEN 'Cà phê Arabica' WHEN 'PINK:coffee_robusta_price:MONTH:USD/KG' THEN 'Cà phê Robusta' WHEN 'PINK:rubber_rss3_price:MONTH:USD/KG' THEN 'Cao su RSS3' WHEN 'PINK:rubber_tsr20_price:MONTH:USD/KG' THEN 'Cao su TSR20' END AS \"Chuỗi giá\",ROUND(MAX(CASE WHEN yr=2024 THEN price END),2) AS \"2024 (USD/kg)\",\n        ROUND(MAX(CASE WHEN yr=2025 THEN price END),2) AS \"2025 (USD/kg)\",\n        ROUND(100*(MAX(CASE WHEN yr=2025 THEN price END)/NULLIF(MAX(CASE WHEN yr=2024 THEN price END),0)-1),2)\n        AS \"Thay đổi (%)\" FROM annual GROUP BY code ORDER BY code"
+          }
+        ],
+        "lib/type": "mbql/query",
+        "database": 2
+      },
+      "visualization_settings": {},
+      "parameters": [],
+      "collection_id": 5
+    },
+    {
+      "id": 54,
+      "name": "Việt Nam · 2023/2024 · tấn",
+      "description": "",
+      "display": "scalar",
+      "dataset_query": {
+        "stages": [
+          {
+            "lib/type": "mbql.stage/native",
+            "native": "SELECT CAST(f.ending_stock_tonnes AS DOUBLE) AS \"Tồn kho cuối vụ (tấn)\"\n        FROM iceberg.gold_semantic.fact_coffee_stock f\nJOIN iceberg.gold_semantic.dim_country c ON f.country_key=c.country_key\nJOIN iceberg.gold_semantic.dim_period p ON f.period_key=p.period_key WHERE f.is_canonical AND c.m49_code='704' AND f.scenario_code='ACTUAL'\n        AND p.crop_year_label='2023/2024' "
+          }
+        ],
+        "lib/type": "mbql/query",
+        "database": 2
+      },
+      "visualization_settings": {},
+      "parameters": [],
+      "collection_id": 5
+    },
+    {
+      "id": 55,
+      "name": "Thay đổi so với vụ trước · %",
+      "description": "So sánh ACTUAL 2023/2024 với 2022/2023; không cộng tồn kho qua niên vụ.",
+      "display": "scalar",
+      "dataset_query": {
+        "stages": [
+          {
+            "lib/type": "mbql.stage/native",
+            "native": "SELECT ROUND(100*(MAX(CASE WHEN p.crop_year_label='2023/2024'\n        THEN CAST(f.ending_stock_tonnes AS DOUBLE) END)/NULLIF(MAX(CASE WHEN p.crop_year_label='2022/2023'\n        THEN CAST(f.ending_stock_tonnes AS DOUBLE) END),0)-1),2) AS \"Thay đổi (%)\"\n        FROM iceberg.gold_semantic.fact_coffee_stock f\nJOIN iceberg.gold_semantic.dim_country c ON f.country_key=c.country_key\nJOIN iceberg.gold_semantic.dim_period p ON f.period_key=p.period_key WHERE f.is_canonical AND c.m49_code='704' AND f.scenario_code='ACTUAL'\n        AND p.period_type='CROP_YEAR' AND p.crop_year_label IN ('2023/2024','2022/2023')"
+          }
+        ],
+        "lib/type": "mbql/query",
+        "database": 2
+      },
+      "visualization_settings": {},
+      "parameters": [],
+      "collection_id": 5
+    },
+    {
+      "id": 56,
+      "name": "Dự báo 2025/2026 · số nước",
+      "description": "",
+      "display": "scalar",
+      "dataset_query": {
+        "stages": [
+          {
+            "lib/type": "mbql.stage/native",
+            "native": "SELECT COUNT(DISTINCT f.country_key) AS \"Quốc gia có số liệu\"\n        FROM iceberg.gold_semantic.fact_coffee_stock f\nJOIN iceberg.gold_semantic.dim_country c ON f.country_key=c.country_key\nJOIN iceberg.gold_semantic.dim_period p ON f.period_key=p.period_key WHERE f.is_canonical AND f.scenario_code='FORECAST' AND p.crop_year_label='2025/2026'\n        AND f.ending_stock_tonnes IS NOT NULL"
+          }
+        ],
+        "lib/type": "mbql/query",
+        "database": 2
+      },
+      "visualization_settings": {},
+      "parameters": [],
+      "collection_id": 5
+    },
+    {
+      "id": 57,
+      "name": "GDP · tỷ USD · 2025",
+      "description": "",
+      "display": "scalar",
+      "dataset_query": {
+        "stages": [
+          {
+            "lib/type": "mbql.stage/native",
+            "native": "SELECT ROUND(CAST(f.indicator_value AS DOUBLE)/1000000000.0,2) AS \"Giá trị\"\n         FROM iceberg.gold_semantic.fact_macro_indicator f\nJOIN iceberg.gold_semantic.dim_country c ON f.country_key=c.country_key\nJOIN iceberg.gold_semantic.dim_period p ON f.period_key=p.period_key\nJOIN iceberg.gold_semantic.dim_macro_indicator i ON f.macro_indicator_key=i.macro_indicator_key WHERE c.m49_code='704' AND p.period_type='YEAR' AND f.is_canonical\n         AND i.indicator_code='NY.GDP.MKTP.CD' AND p.calendar_year=2025"
+          }
+        ],
+        "lib/type": "mbql/query",
+        "database": 2
+      },
+      "visualization_settings": {},
+      "parameters": [],
+      "collection_id": 5
+    },
+    {
+      "id": 58,
+      "name": "Tăng trưởng thực · % · 2025",
+      "description": "",
+      "display": "scalar",
+      "dataset_query": {
+        "stages": [
+          {
+            "lib/type": "mbql.stage/native",
+            "native": "SELECT ROUND(CAST(f.indicator_value AS DOUBLE)/1,2) AS \"Giá trị\"\n         FROM iceberg.gold_semantic.fact_macro_indicator f\nJOIN iceberg.gold_semantic.dim_country c ON f.country_key=c.country_key\nJOIN iceberg.gold_semantic.dim_period p ON f.period_key=p.period_key\nJOIN iceberg.gold_semantic.dim_macro_indicator i ON f.macro_indicator_key=i.macro_indicator_key WHERE c.m49_code='704' AND p.period_type='YEAR' AND f.is_canonical\n         AND i.indicator_code='NY.GDP.MKTP.KD.ZG' AND p.calendar_year=2025"
+          }
+        ],
+        "lib/type": "mbql/query",
+        "database": 2
+      },
+      "visualization_settings": {},
+      "parameters": [],
+      "collection_id": 5
+    },
+    {
+      "id": 59,
+      "name": "Lạm phát CPI · % · 2025",
+      "description": "",
+      "display": "scalar",
+      "dataset_query": {
+        "stages": [
+          {
+            "lib/type": "mbql.stage/native",
+            "native": "SELECT ROUND(CAST(f.indicator_value AS DOUBLE)/1,2) AS \"Giá trị\"\n         FROM iceberg.gold_semantic.fact_macro_indicator f\nJOIN iceberg.gold_semantic.dim_country c ON f.country_key=c.country_key\nJOIN iceberg.gold_semantic.dim_period p ON f.period_key=p.period_key\nJOIN iceberg.gold_semantic.dim_macro_indicator i ON f.macro_indicator_key=i.macro_indicator_key WHERE c.m49_code='704' AND p.period_type='YEAR' AND f.is_canonical\n         AND i.indicator_code='FP.CPI.TOTL.ZG' AND p.calendar_year=2025"
+          }
+        ],
+        "lib/type": "mbql/query",
+        "database": 2
+      },
+      "visualization_settings": {},
+      "parameters": [],
+      "collection_id": 5
+    },
+    {
+      "id": 60,
+      "name": "Bối cảnh vĩ mô · các năm gần nhất",
+      "description": "",
+      "display": "table",
+      "dataset_query": {
+        "stages": [
+          {
+            "lib/type": "mbql.stage/native",
+            "native": "SELECT CAST(p.calendar_year AS VARCHAR) AS \"Năm\",\n        ROUND(MAX(CASE WHEN i.indicator_code='NY.GDP.MKTP.CD' THEN CAST(f.indicator_value AS DOUBLE)/1e9 END),2) AS \"GDP (tỷ USD)\",\n        ROUND(MAX(CASE WHEN i.indicator_code='NY.GDP.MKTP.KD.ZG' THEN CAST(f.indicator_value AS DOUBLE) END),2) AS \"Tăng trưởng thực (%)\",\n        ROUND(MAX(CASE WHEN i.indicator_code='FP.CPI.TOTL.ZG' THEN CAST(f.indicator_value AS DOUBLE) END),2) AS \"CPI (%)\",\n        ROUND(MAX(CASE WHEN i.indicator_code='PA.NUS.FCRF' THEN CAST(f.indicator_value AS DOUBLE) END),2) AS \"VND/USD\"\n        FROM iceberg.gold_semantic.fact_macro_indicator f\nJOIN iceberg.gold_semantic.dim_country c ON f.country_key=c.country_key\nJOIN iceberg.gold_semantic.dim_period p ON f.period_key=p.period_key\nJOIN iceberg.gold_semantic.dim_macro_indicator i ON f.macro_indicator_key=i.macro_indicator_key WHERE c.m49_code='704' AND p.period_type='YEAR' AND f.is_canonical\n        AND p.calendar_year BETWEEN 2021 AND 2025 GROUP BY p.calendar_year ORDER BY p.calendar_year DESC"
+          }
+        ],
+        "lib/type": "mbql/query",
+        "database": 2
+      },
+      "visualization_settings": {},
+      "parameters": [],
+      "collection_id": 5
+    },
+    {
+      "id": 195,
+      "name": "Giá tương đối · 01/2023=100",
+      "description": "Giá tháng chia giá tháng 1 năm gốc ×100; chỉ so sánh biến động tương đối. Không đổi tiền, không suy biên lợi nhuận hay truyền dẫn giá.",
+      "display": "line",
+      "dataset_query": {
+        "stages": [
+          {
+            "lib/type": "mbql.stage/native",
+            "native": "WITH b AS (SELECT p.period_start_date dt,\n      CASE WHEN s.series_code='PINK:coffee_robusta_price:MONTH:USD/KG' THEN 'Robusta thế giới · USD/kg'\n           ELSE COALESCE(g.geography_name,s.series_code)||' · VND/kg' END label,\n      CAST(f.price_amount_native AS DOUBLE) v\n      FROM iceberg.gold_semantic.fact_price f\nJOIN iceberg.gold_semantic.dim_price_series s ON f.price_series_key=s.price_series_key\nJOIN iceberg.gold_semantic.dim_period p ON f.period_key=p.period_key LEFT JOIN iceberg.gold_semantic.dim_geography g ON f.geography_key=g.geography_key\n      WHERE f.is_canonical AND p.period_type='MONTH' AND f.price_amount_native>0\n      AND p.calendar_year BETWEEN 2022 AND 2025\n      AND (s.series_code='PINK:coffee_robusta_price:MONTH:USD/KG'\n           OR (s.price_type='LOCAL' AND s.native_currency_code='VND'\n               AND s.native_unit_code IN ('Đồng/kg','VND/kg') AND s.canonical_unit_code='VND/kg'))), paired AS (\n        SELECT b.dt,b.label,b.v,base.v base FROM b JOIN b base ON b.label=base.label\n        AND base.dt=DATE '2023-01-01')\n      SELECT dt AS \"Tháng\",label AS \"Chuỗi quan sát\",100*v/base AS \"Chỉ số (gốc = 100)\"\n      FROM paired WHERE dt BETWEEN DATE '2023-01-01' AND DATE '2025-12-01' ORDER BY 1,2"
+          }
+        ],
+        "lib/type": "mbql/query",
+        "database": 2
+      },
+      "visualization_settings": {
+        "graph.dimensions": [
+          "Tháng",
+          "Chuỗi quan sát"
+        ],
+        "graph.show_values": false,
+        "graph.show_goal": false,
+        "graph.metrics": [
+          "Chỉ số (gốc = 100)"
+        ]
+      },
+      "parameters": [],
+      "collection_id": 5
+    },
+    {
+      "id": 196,
+      "name": "Chuỗi nào biến động mạnh hơn · 2023–2025",
+      "description": "Độ lệch chuẩn mẫu của 100×ln(giá tháng/giá tháng trước), cùng cửa sổ và tháng liên tiếp. Không phải mức tăng giá hoặc dự báo rủi ro.",
+      "display": "row",
+      "dataset_query": {
+        "stages": [
+          {
+            "lib/type": "mbql.stage/native",
+            "native": "WITH b AS (SELECT s.series_code,p.period_start_date dt,\n       CAST(f.price_amount_native AS DOUBLE) v,\n       LAG(CAST(f.price_amount_native AS DOUBLE)) OVER(PARTITION BY s.series_code ORDER BY p.period_start_date) prev,\n       LAG(p.period_start_date) OVER(PARTITION BY s.series_code ORDER BY p.period_start_date) prev_dt\n       FROM iceberg.gold_semantic.fact_price f\nJOIN iceberg.gold_semantic.dim_price_series s ON f.price_series_key=s.price_series_key\nJOIN iceberg.gold_semantic.dim_period p ON f.period_key=p.period_key WHERE f.is_canonical AND p.period_type='MONTH'\nAND s.series_code IN ('PINK:coffee_arabica_price:MONTH:USD/KG','PINK:coffee_robusta_price:MONTH:USD/KG','PINK:rubber_rss3_price:MONTH:USD/KG','PINK:rubber_tsr20_price:MONTH:USD/KG') AND s.native_unit_code='USD/kg'\nAND s.native_currency_code='USD' AND f.price_amount_native IS NOT NULL)\n       SELECT CASE series_code WHEN 'PINK:coffee_arabica_price:MONTH:USD/KG' THEN 'Cà phê Arabica' WHEN 'PINK:coffee_robusta_price:MONTH:USD/KG' THEN 'Cà phê Robusta' WHEN 'PINK:rubber_rss3_price:MONTH:USD/KG' THEN 'Cao su RSS3' WHEN 'PINK:rubber_tsr20_price:MONTH:USD/KG' THEN 'Cao su TSR20' END AS \"Chuỗi giá\",\n       STDDEV_SAMP(100*LN(v/prev)) AS \"Độ lệch chuẩn log-change (%)\",COUNT(*) AS \"Số thay đổi tháng\"\n       FROM b WHERE dt BETWEEN DATE '2023-01-01' AND DATE '2025-12-01'\n       AND v>0 AND prev>0 AND date_diff('month',prev_dt,dt)=1 GROUP BY series_code ORDER BY 2 DESC"
+          }
+        ],
+        "lib/type": "mbql/query",
+        "database": 2
+      },
+      "visualization_settings": {
+        "graph.dimensions": [
+          "Chuỗi giá"
+        ],
+        "graph.show_values": false,
+        "graph.show_goal": false,
+        "graph.metrics": [
+          "Độ lệch chuẩn log-change (%)"
+        ]
+      },
+      "parameters": [],
+      "collection_id": 5
+    },
+    {
+      "id": 197,
+      "name": "Giá tham chiếu và USD/tấn xuất khẩu · đến 2024",
+      "description": "Đối chiếu F03 với F04 sau tổng hợp độc lập theo năm. USD/tấn = tổng kim ngạch / tổng lượng cùng phạm vi FAOSTAT; khác định nghĩa, quy cách và cơ cấu với giá tham chiếu. Không tính premium, margin hoặc tác động nhân quả.",
+      "display": "line",
+      "dataset_query": {
+        "stages": [
+          {
+            "lib/type": "mbql.stage/native",
+            "native": "WITH t AS (SELECT p.calendar_year yr,\n      SUM(CAST(f.trade_value_usd AS DOUBLE))/NULLIF(SUM(CAST(f.trade_quantity_tonnes AS DOUBLE)),0) v\n      FROM iceberg.gold_semantic.trade_total_canonical f JOIN iceberg.gold_semantic.dim_period p ON f.period_key=p.period_key\n      JOIN iceberg.gold_semantic.dim_country r ON f.reporter_country_key=r.country_key\n      JOIN iceberg.gold_semantic.dim_commodity c ON f.commodity_key=c.commodity_key\n      WHERE r.m49_code='704' AND c.commodity_code='COFFEE' AND p.period_type='YEAR'\n      AND f.trade_flow_code='EXPORT' AND f.statistical_scope_code='SOURCE_TOTAL'\n      AND f.record_source_code='faostat_tcl_trade_coffee'\n      AND f.trade_quantity_tonnes>0 AND f.trade_value_usd IS NOT NULL GROUP BY 1),r AS (SELECT p.calendar_year yr,CASE s.series_code WHEN 'PINK:coffee_arabica_price:MONTH:USD/KG' THEN 'Cà phê Arabica' WHEN 'PINK:coffee_robusta_price:MONTH:USD/KG' THEN 'Cà phê Robusta' WHEN 'PINK:rubber_rss3_price:MONTH:USD/KG' THEN 'Cao su RSS3' WHEN 'PINK:rubber_tsr20_price:MONTH:USD/KG' THEN 'Cao su TSR20' END label,\n       AVG(CAST(f.price_amount_native AS DOUBLE)) v FROM iceberg.gold_semantic.fact_price f\nJOIN iceberg.gold_semantic.dim_price_series s ON f.price_series_key=s.price_series_key\nJOIN iceberg.gold_semantic.dim_period p ON f.period_key=p.period_key\n       WHERE f.is_canonical AND p.period_type='MONTH'\nAND s.series_code IN ('PINK:coffee_arabica_price:MONTH:USD/KG','PINK:coffee_robusta_price:MONTH:USD/KG','PINK:rubber_rss3_price:MONTH:USD/KG','PINK:rubber_tsr20_price:MONTH:USD/KG') AND s.native_unit_code='USD/kg'\nAND s.native_currency_code='USD' AND f.price_amount_native IS NOT NULL AND s.series_code IN ('PINK:coffee_arabica_price:MONTH:USD/KG','PINK:coffee_robusta_price:MONTH:USD/KG')\n       GROUP BY p.calendar_year,s.series_code HAVING COUNT(*)=12 AND COUNT(DISTINCT p.calendar_month)=12), combined AS (\n      SELECT yr,'USD/tấn xuất khẩu cà phê · FAOSTAT' label,v FROM t\n      UNION ALL SELECT yr,label||' · giá tham chiếu' label,v FROM r),\n      change AS (SELECT yr,label,v,LAG(v) OVER(PARTITION BY label ORDER BY yr) prev,\n        LAG(yr) OVER(PARTITION BY label ORDER BY yr) prev_yr FROM combined)\n      SELECT CAST(yr AS VARCHAR) AS \"Năm\",label AS \"Chỉ tiêu\",\n       100*(v/prev-1) AS \"Thay đổi so với năm trước (%)\"\n      FROM change WHERE yr BETWEEN 2020 AND 2024 AND prev>0 AND yr-prev_yr=1 ORDER BY yr,label"
+          }
+        ],
+        "lib/type": "mbql/query",
+        "database": 2
+      },
+      "visualization_settings": {
+        "graph.dimensions": [
+          "Năm",
+          "Chỉ tiêu"
+        ],
+        "graph.show_values": false,
+        "graph.show_goal": false,
+        "graph.metrics": [
+          "Thay đổi so với năm trước (%)"
+        ]
+      },
+      "parameters": [],
+      "collection_id": 5
+    },
+    {
+      "id": 198,
+      "name": "Việt Nam · tồn kho tăng hay giảm giữa hai vụ?",
+      "description": "Tồn kho cuối vụ trừ cuối vụ trước khi niên vụ liên tiếp. Đây là thay đổi số dư, không phải sản lượng/tiêu dùng/xuất khẩu hay đồng nhất thức cân đối nguồn cung.",
+      "display": "bar",
+      "dataset_query": {
+        "stages": [
+          {
+            "lib/type": "mbql.stage/native",
+            "native": "WITH b AS (SELECT p.crop_year_label cy,CAST(f.ending_stock_tonnes AS DOUBLE) stock\n      FROM iceberg.gold_semantic.fact_coffee_stock f\nJOIN iceberg.gold_semantic.dim_country c ON f.country_key=c.country_key\nJOIN iceberg.gold_semantic.dim_period p ON f.period_key=p.period_key WHERE f.is_canonical AND c.m49_code='704' AND f.scenario_code='ACTUAL'\n      AND p.period_type='CROP_YEAR' AND f.ending_stock_tonnes IS NOT NULL),\n      delta AS (SELECT cy,stock,LAG(cy) OVER(ORDER BY cy) prev_cy,LAG(stock) OVER(ORDER BY cy) prev_stock FROM b)\n      SELECT cy AS \"Niên vụ\",stock-prev_stock AS \"Thay đổi tồn kho (tấn)\",stock AS \"Tồn kho cuối vụ (tấn)\"\n      FROM delta WHERE CAST(SUBSTR(cy,1,4) AS INTEGER)-CAST(SUBSTR(prev_cy,1,4) AS INTEGER)=1 ORDER BY cy"
+          }
+        ],
+        "lib/type": "mbql/query",
+        "database": 2
+      },
+      "visualization_settings": {
+        "graph.dimensions": [
+          "Niên vụ"
+        ],
+        "graph.show_values": false,
+        "graph.show_goal": false,
+        "graph.metrics": [
+          "Thay đổi tồn kho (tấn)"
+        ]
+      },
+      "parameters": [],
+      "collection_id": 5
+    },
+    {
+      "id": 199,
+      "name": "Cùng năm: tỷ giá và biến động giá · đến 2024",
+      "description": "Tăng trưởng năm của tỷ giá và bình quân 12 giá tháng; chỉ các năm chung có đủ dữ liệu. Không lấy tỷ giá năm để đổi từng giá tháng; không ước lượng tác động hoặc độ truyền dẫn.",
+      "display": "line",
+      "dataset_query": {
+        "stages": [
+          {
+            "lib/type": "mbql.stage/native",
+            "native": "WITH combined AS (SELECT p.calendar_year yr,'Tỷ giá bình quân VND/USD' label,CAST(f.indicator_value AS DOUBLE) v\n      FROM iceberg.gold_semantic.fact_macro_indicator f\nJOIN iceberg.gold_semantic.dim_country c ON f.country_key=c.country_key\nJOIN iceberg.gold_semantic.dim_period p ON f.period_key=p.period_key\nJOIN iceberg.gold_semantic.dim_macro_indicator i ON f.macro_indicator_key=i.macro_indicator_key WHERE c.m49_code='704' AND p.period_type='YEAR' AND f.is_canonical\n      AND i.indicator_code='PA.NUS.FCRF' AND f.indicator_value>0 UNION ALL SELECT p.calendar_year yr,\n       CASE WHEN s.series_code='PINK:coffee_robusta_price:MONTH:USD/KG' THEN 'Robusta thế giới · USD/kg'\n            ELSE COALESCE(g.geography_name,s.series_code)||' · VND/kg' END label,\n       AVG(CAST(f.price_amount_native AS DOUBLE)) v\n       FROM iceberg.gold_semantic.fact_price f\nJOIN iceberg.gold_semantic.dim_price_series s ON f.price_series_key=s.price_series_key\nJOIN iceberg.gold_semantic.dim_period p ON f.period_key=p.period_key LEFT JOIN iceberg.gold_semantic.dim_geography g ON f.geography_key=g.geography_key\n       WHERE f.is_canonical AND p.period_type='MONTH' AND f.price_amount_native>0\n       AND (s.series_code='PINK:coffee_robusta_price:MONTH:USD/KG' OR\n            (s.price_type='LOCAL' AND s.native_currency_code='VND' AND s.native_unit_code IN ('Đồng/kg','VND/kg')))\n       GROUP BY p.calendar_year,s.series_code,g.geography_name\n       HAVING COUNT(*)=12 AND COUNT(DISTINCT p.calendar_month)=12),\n      change AS (SELECT yr,label,v,LAG(v) OVER(PARTITION BY label ORDER BY yr) prev,\n        LAG(yr) OVER(PARTITION BY label ORDER BY yr) prev_yr FROM combined)\n      SELECT CAST(yr AS VARCHAR) AS \"Năm\",label AS \"Chỉ tiêu\",100*(v/prev-1) AS \"Thay đổi (%)\"\n      FROM change WHERE yr BETWEEN 2020 AND 2024 AND prev>0 AND yr-prev_yr=1 ORDER BY yr,label"
+          }
+        ],
+        "lib/type": "mbql/query",
+        "database": 2
+      },
+      "visualization_settings": {
+        "graph.dimensions": [
+          "Năm",
+          "Chỉ tiêu"
+        ],
+        "graph.show_values": false,
+        "graph.show_goal": false,
+        "graph.metrics": [
+          "Thay đổi (%)"
+        ]
+      },
+      "parameters": [],
+      "collection_id": 5
+    }
+  ]
+}

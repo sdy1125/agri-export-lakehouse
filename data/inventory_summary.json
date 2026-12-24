@@ -1,0 +1,10 @@
+{
+  "inventory_date": "2026-12-24",
+  "manifest": "data/raw_manifest.csv",
+  "file_count": 26,
+  "total_bytes": 102125849,
+  "formats": {
+    "csv": 21,
+    "xlsx": 5
+  }
+}

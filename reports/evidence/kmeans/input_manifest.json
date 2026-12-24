@@ -1,0 +1,27 @@
+{
+  "gold_batch_id": "gold-4b2f4f3971a9e3d74f5d2646",
+  "gold_candidate_namespace": "gold_candidate_ea13ce5bbdc0a01437f5",
+  "gold_output_snapshots": {
+    "lakehouse.gold_candidate_ea13ce5bbdc0a01437f5.bridge_trade_product_commodity": 2096427879990656586,
+    "lakehouse.gold_candidate_ea13ce5bbdc0a01437f5.dim_commodity": 4183933807619114216,
+    "lakehouse.gold_candidate_ea13ce5bbdc0a01437f5.dim_country": 5535589509674284750,
+    "lakehouse.gold_candidate_ea13ce5bbdc0a01437f5.dim_geography": 4079570643708029455,
+    "lakehouse.gold_candidate_ea13ce5bbdc0a01437f5.dim_macro_indicator": 2730000326869548550,
+    "lakehouse.gold_candidate_ea13ce5bbdc0a01437f5.dim_period": 6385464054823468145,
+    "lakehouse.gold_candidate_ea13ce5bbdc0a01437f5.dim_price_series": 1990010047870975400,
+    "lakehouse.gold_candidate_ea13ce5bbdc0a01437f5.dim_trade_product": 2766394070538323879,
+    "lakehouse.gold_candidate_ea13ce5bbdc0a01437f5.dim_weather_location": 5427875568493842895,
+    "lakehouse.gold_candidate_ea13ce5bbdc0a01437f5.fact_coffee_stock": 8919797977518456192,
+    "lakehouse.gold_candidate_ea13ce5bbdc0a01437f5.fact_macro_indicator": 1911706028145300716,
+    "lakehouse.gold_candidate_ea13ce5bbdc0a01437f5.fact_price": 896315215937047582,
+    "lakehouse.gold_candidate_ea13ce5bbdc0a01437f5.fact_production_national": 6876249885805456812,
+    "lakehouse.gold_candidate_ea13ce5bbdc0a01437f5.fact_production_provincial": 2182427997577815393,
+    "lakehouse.gold_candidate_ea13ce5bbdc0a01437f5.fact_trade_partner": 3116708939946659035,
+    "lakehouse.gold_candidate_ea13ce5bbdc0a01437f5.fact_trade_total": 2922136029248549316,
+    "lakehouse.gold_candidate_ea13ce5bbdc0a01437f5.fact_weather_daily": 3127155249998128090
+  },
+  "gold_pointer_generation": 18,
+  "input_sha256": "a88a4f60606456ba84f34b910571996e3b024e255ad586c80f7f807da63cf4f1",
+  "row_count": 9262,
+  "sql_sha256": "67eaf45fcc4fb28e6e6d10f801bbcb964c2dfea40002d1915c8ffc4cf0a7bcbc"
+}
