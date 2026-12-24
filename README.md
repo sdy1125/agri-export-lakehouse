@@ -35,7 +35,6 @@ docker compose up -d --build
 docker compose ps
 ```
 
-Các địa chỉ được khai báo trong Compose: Airflow `localhost:8083`, MinIO Console `localhost:9001`, Trino `localhost:8082`, Metabase `localhost:3000`. Instance Metabase dùng trong bản xuất dashboard ngày 24/12/2026 chạy tại `localhost:3001`; xem [hướng dẫn dashboard](dashboards/README.md).
 
 Để chạy một đợt Bronze → Silver → Gold, trigger DAG `lakehouse_release` trên Airflow hoặc theo [hướng dẫn vận hành](docs/OPERATIONS.md). Dữ liệu nguồn được bàn giao vào `data/raw/` theo [manifest](data/raw_manifest.csv).
 
